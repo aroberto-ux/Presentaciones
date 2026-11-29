@@ -7,7 +7,7 @@
 //   presentaciones/{pid}/diapositivas/{sid}   { orden, bg, notas, el: { <id>: { z, h } } }
 //   presentaciones/{pid}/presencia/{uid}      { nombre, color, diap, sel, ts }
 
-import { firebaseConfig, opciones } from './firebase-config.js?v=2026.11.29-a';
+import { firebaseConfig, opciones } from './firebase-config.js?v=2026.11.29-b';
 
 const SDK = 'https://www.gstatic.com/firebasejs/10.14.1/';
 const COLORES = [210, 150, 28, 280, 340, 190, 100, 250, 12, 170];
@@ -16,6 +16,22 @@ function colorDe(uid) {
   let h = 0;
   for (const c of String(uid)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return `hsl(${COLORES[h % COLORES.length]} 62% 42%)`;
+}
+
+// Límites de cada lote de escritura en Firestore (el real es ~10 MiB contando
+// índices y 500 operaciones; se deja holgura).
+const LOTE_BYTES = 3.5 * 1024 * 1024;
+const LOTE_DOCS = 100;
+
+/** Estima lo que pesa un documento en un lote: datos + 2 entradas de índice
+ *  (ascendente y descendente) por cada campo, con cadenas truncadas a 1500 B. */
+function pesoFirestore(v, ruta = 0) {
+  if (v == null || typeof v === 'boolean' || typeof v === 'number') return 16 + 2 * (ruta + 16);
+  if (typeof v === 'string') return v.length + 2 * (ruta + Math.min(v.length, 1500) + 16);
+  if (Array.isArray(v)) return v.reduce((t, x) => t + pesoFirestore(x, ruta + 4), 8);
+  let t = 8;
+  for (const k in v) t += k.length + pesoFirestore(v[k], ruta + k.length + 1);
+  return t;
 }
 
 function nombreGuardado() {
@@ -269,14 +285,46 @@ async function crearStoreFirebase() {
     async crearPresentacion({ titulo, tema, paleta, anim }, diapositivas) {
       const ref = F.doc(F.collection(db, 'presentaciones'));
       const ahora = Date.now();
-      const lote = F.writeBatch(db);
-      lote.set(ref, { titulo, tema, ...(paleta ? { paleta } : {}), ...(anim ? { anim } : {}), creadoPor: usuario.uid, creado: ahora, actualizado: ahora });
+      // Firestore rechaza un lote cuyo tamaño (datos + entradas de índice de
+      // cada campo) pasa de ~10 MiB ("Transaction too big"). Por eso las
+      // diapositivas se guardan en tandas y el documento de la presentación
+      // va al final: así no aparece en la lista hasta que todo está guardado.
+      const tandas = [];
+      let actual = [], peso = 0;
       diapositivas.forEach((s, i) => {
-        lote.set(F.doc(colSlides(ref.id)), { ...s, orden: i + 1 });
+        const doc = { ...s, orden: i + 1 };
+        const p = pesoFirestore(doc);
+        if (actual.length && (peso + p > LOTE_BYTES || actual.length >= LOTE_DOCS)) {
+          tandas.push(actual); actual = []; peso = 0;
+        }
+        actual.push(doc); peso += p;
       });
-      const ok = await rastrear(lote.commit());
-      if (!ok) throw estado.error || new Error('No se pudo crear la presentación');
-      return ref.id;
+      if (actual.length) tandas.push(actual);
+
+      const creadas = [];
+      estado.pendientes++; emitEstado();
+      try {
+        for (const tanda of tandas) {
+          const lote = F.writeBatch(db);
+          const refs = tanda.map((doc) => { const r = F.doc(colSlides(ref.id)); lote.set(r, doc); return r; });
+          await lote.commit();
+          creadas.push(...refs);
+        }
+        await F.setDoc(ref, { titulo, tema, ...(paleta ? { paleta } : {}), ...(anim ? { anim } : {}), creadoPor: usuario.uid, creado: ahora, actualizado: ahora });
+        estado.error = null;
+        return ref.id;
+      } catch (e) {
+        estado.error = e; console.error(e);
+        // Deshacer lo que alcanzó a guardarse para no dejar fotogramas huérfanos.
+        for (let i = 0; i < creadas.length; i += LOTE_DOCS) {
+          const lote = F.writeBatch(db);
+          creadas.slice(i, i + LOTE_DOCS).forEach((r) => lote.delete(r));
+          await lote.commit().catch(() => {});
+        }
+        throw e;
+      } finally {
+        estado.pendientes--; emitEstado();
+      }
     },
     actualizarPresentacion(pid, parche) {
       return rastrear(F.updateDoc(refPres(pid), { ...parche, actualizado: Date.now() }));
@@ -284,7 +332,12 @@ async function crearStoreFirebase() {
     async eliminarPresentacion(pid) {
       const snap = await F.getDocs(colSlides(pid));
       const pres = await F.getDocs(F.collection(db, 'presentaciones', pid, 'presencia'));
-      for (const d of [...snap.docs, ...pres.docs]) await F.deleteDoc(d.ref).catch(() => {});
+      const docs = [...snap.docs, ...pres.docs];
+      for (let i = 0; i < docs.length; i += LOTE_DOCS) {
+        const lote = F.writeBatch(db);
+        docs.slice(i, i + LOTE_DOCS).forEach((d) => lote.delete(d.ref));
+        await lote.commit().catch(() => {});
+      }
       return rastrear(F.deleteDoc(refPres(pid)));
     },
 

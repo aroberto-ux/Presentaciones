@@ -1,10 +1,10 @@
 // Lista de presentaciones: tarjetas, crear, renombrar, duplicar, eliminar, importar.
 
-import { S, E } from './estado.js?v=2026.11.29-a';
-import { h, aviso, pedir, confirmar, abrirMenu, hace } from './ui.js?v=2026.11.29-a';
-import { TEMAS, diapositivaDesdeLayout, pintarDiapositiva, sanearImportado, ANIM_DEF } from './slides.js?v=2026.11.29-a';
-import { diapositivaEscena } from './stopmotion-nucleo.js?v=2026.11.29-a';
-import { descargarJSON } from './exportar.js?v=2026.11.29-a';
+import { S, E } from './estado.js?v=2026.11.29-b';
+import { h, aviso, pedir, confirmar, abrirMenu, hace } from './ui.js?v=2026.11.29-b';
+import { TEMAS, diapositivaDesdeLayout, pintarDiapositiva, sanearImportado, ANIM_DEF } from './slides.js?v=2026.11.29-b';
+import { diapositivaEscena } from './stopmotion-nucleo.js?v=2026.11.29-b';
+import { descargarJSON } from './exportar.js?v=2026.11.29-b';
 
 let unsub = null;
 let cableado = false;

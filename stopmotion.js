@@ -4,14 +4,14 @@
 // El editor le pasa una `api` con lo que necesita (leer diapositivas, crear, aplicar cambios…); este
 // módulo no toca la base de datos directamente.
 
-import { h, aviso, modal, confirmar, abrirMenu } from './ui.js?v=2026.11.29-a';
-import { pintarDiapositiva, leerCaja, ANCHO, ALTO, animDe, expDe, expSegura, FPS_VALIDOS, EXP_MAX } from './slides.js?v=2026.11.29-a';
+import { h, aviso, modal, confirmar, abrirMenu } from './ui.js?v=2026.11.29-b';
+import { pintarDiapositiva, leerCaja, ANCHO, ALTO, animDe, expDe, expSegura, FPS_VALIDOS, EXP_MAX } from './slides.js?v=2026.11.29-b';
 import {
   motorAnimacion, formatoTiempo, diferenciaCebolla, intermedios, transformarPiezas, unidadDe,
   piezasPersonaje, COLORES_PERSONAJE, nombreGrupoNuevo,
-} from './stopmotion-nucleo.js?v=2026.11.29-a';
-import { abrirVisor, pintarCuadros, audioSesion, elegirAudio, quitarAudio, alCambiarAudio } from './stopmotion-visor.js?v=2026.11.29-a';
-import { abrirExportarAnimacion, descargarFotogramaPNG, descargarHTMLAnimado } from './stopmotion-exportar.js?v=2026.11.29-a';
+} from './stopmotion-nucleo.js?v=2026.11.29-b';
+import { abrirVisor, pintarCuadros, audioSesion, elegirAudio, quitarAudio, alCambiarAudio } from './stopmotion-visor.js?v=2026.11.29-b';
+import { abrirExportarAnimacion, descargarFotogramaPNG, descargarHTMLAnimado } from './stopmotion-exportar.js?v=2026.11.29-b';
 
 const CLAVE = 'pres.sm.v1';
 const VIB_UI = [[0, 'Sin vibración'], [1, 'Vibración suave'], [2, 'Vibración media'], [3, 'Vibración fuerte']];

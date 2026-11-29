@@ -2,9 +2,9 @@
 // como texto. Al aplicar, se compara con lo que hay y solo se envían los cambios; todo el contenido
 // pasa por el mismo limpiador de HTML que el resto de la página.
 
-import { h, modal, aviso, confirmar } from './ui.js?v=2026.11.29-a';
-import { TEMAS, paletaSegura, limpiarHtmlElemento, idsOrdenados, pesoDiapositiva, LIMITE_BYTES, nuevoId, animSegura, expSegura } from './slides.js?v=2026.11.29-a';
-import { declaracionSegura } from './sanitize.js?v=2026.11.29-a';
+import { h, modal, aviso, confirmar } from './ui.js?v=2026.11.29-b';
+import { TEMAS, paletaSegura, limpiarHtmlElemento, idsOrdenados, pesoDiapositiva, LIMITE_BYTES, nuevoId, animSegura, expSegura } from './slides.js?v=2026.11.29-b';
+import { declaracionSegura } from './sanitize.js?v=2026.11.29-b';
 
 const MAX_DIAPOSITIVAS = 300;
 const ID_EL = /^e[a-z0-9]{3,24}$/;
