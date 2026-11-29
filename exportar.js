@@ -1,19 +1,19 @@
 // Exportar: HTML autónomo, copia de seguridad JSON e impresión / PDF.
 
-import { S } from './estado.js?v=2026.11.03-b';
-import { aviso, descargar, nombreArchivo, h, $ } from './ui.js?v=2026.11.03-b';
-import { htmlAutonomo, pintarDiapositiva } from './slides.js?v=2026.11.03-b';
+import { S } from './estado.js?v=2026.11.29-a';
+import { aviso, descargar, nombreArchivo, h, $ } from './ui.js?v=2026.11.29-a';
+import { htmlAutonomo, pintarDiapositiva } from './slides.js?v=2026.11.29-a';
 
 let cssCache = null;
 
-async function cssDiapositiva() {
+export async function cssDiapositiva() {
   if (cssCache) return cssCache;
-  const r = await fetch('slide.css?v=2026.11.03-b');
+  const r = await fetch('slide.css?v=2026.11.29-a');
   cssCache = await r.text();
   return cssCache;
 }
 
-const hayFormulas = (slides) => slides.some((s) => Object.values((s && s.el) || {}).some((e) => e && /data-t="formula"/.test(e.h)));
+export const hayFormulas = (slides) => slides.some((s) => Object.values((s && s.el) || {}).some((e) => e && /data-t="formula"/.test(e.h)));
 
 function base64(buf) {
   const b = new Uint8Array(buf);
@@ -25,9 +25,9 @@ function base64(buf) {
 let katexCache = null;
 
 /** CSS de KaTeX con las fuentes incrustadas, para que las fórmulas se vean sin conexión. */
-async function cssKatex() {
+export async function cssKatex() {
   if (katexCache) return katexCache;
-  let css = await (await fetch('vendor/katex/katex.min.css?v=2026.11.03-b')).text();
+  let css = await (await fetch('vendor/katex/katex.min.css?v=2026.11.29-a')).text();
   const re = /url\((fonts\/[^)]+\.woff2)\)/g;
   const urls = [...new Set([...css.matchAll(re)].map((m) => m[1]))];
   const datos = {};

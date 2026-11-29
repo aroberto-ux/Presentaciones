@@ -8,6 +8,7 @@ Se publica como archivos estáticos (GitHub Pages) y guarda los datos en Firebas
 - **Editor de código**: el HTML de cada diapositiva (o de un solo elemento) se edita y se aplica con `Ctrl+Enter`.
 - **Colaboración en tiempo real**: los cambios de otras personas aparecen al instante; se ve quién está conectado, en qué diapositiva y qué elemento selecciona.
 - **Modo presentar** (`F` = pantalla completa, `N` = notas) y enlaces directos: `#presentar/<id>/4`.
+- **Stop motion**: cada diapositiva es un fotograma; línea de tiempo, papel cebolla, personajes de papel recortado, intermedios y exportación a video MP4/WebM, GIF, PNG o HTML animado.
 - **Exportar**: HTML autónomo (funciona sin conexión), copia `.json`, PDF (imprimir).
 
 ## Probarla ya, sin configurar nada
@@ -94,6 +95,28 @@ En la pestaña **Código** del panel derecho:
   un *movimiento continuo* (pulso, flotar, girar, saltar, parpadeo, latido), duración, retraso y empezar *con un clic*: esos elementos aparecen uno a uno con espacio, → o un toque,
   y ← los vuelve a ocultar. «▶ Probar animaciones» las reproduce en el editor. Respetan «reducir movimiento» del sistema.
 
+## Stop motion (animación de papel recortado)
+
+Cada diapositiva es un **fotograma**. El botón **🎞 Stop motion** (arriba) abre bajo el lienzo una línea de tiempo con todos los fotogramas.
+También puedes empezar con **🎞 Nueva animación** en la lista (trae una escena con cielo, colinas, calle, un cartel y un personaje).
+Si importas un JSON cuyas notas dicen «Fotograma…», el apartado se abre solo.
+
+- **＋ Fotograma** (tecla `+`): copia el fotograma actual como el siguiente para mover un poco las piezas. Es el gesto básico del stop motion.
+- **Papel cebolla** (tecla `O`): el fotograma anterior se ve encima, transparente y teñido de rojo (el siguiente, de verde). Por defecto muestra **solo lo que cambió**, así el fondo no se repite. En ⚙ eliges cuántos anteriores/siguientes y la opacidad.
+- **Personajes que se mueven enteros**: al arrastrar una pieza se mueve todo el personaje: su **grupo** (`data-grupo`) o, si no tiene, las piezas pequeñas que se tocan entre sí. La primera vez que lo mueves queda guardado como grupo, para que no se mezcle con otro personaje al acercarse. Con **Ctrl/⌘** se mueve solo la pieza (para doblar un brazo o una pierna con las asas). Las flechas del teclado mueven igual.
+- **Panel «Stop motion · personaje»**: mover por pasos, girar ±5° y agrandar/achicar alrededor del centro del grupo, **voltear** (mirar al otro lado), agrupar o separar piezas.
+- **🧍 Personaje ▾**: inserta un personaje de papel recortado (cabeza, gorro, ojos, chaqueta, brazos, piernas…) en cinco combinaciones de color, ya agrupado.
+- **Duración de cada fotograma** («Dura − 2 +»): cuántos cuadros se mantiene (exposición). A 12 fps, 2 cuadros = 0,17 s. Para un cartel que se debe leer, súbelo (24 cuadros = 2 s). En ⚙ hay una duración por defecto y «Aplicar a todos».
+- **Intermedios…**: crea fotogramas entre el actual y el siguiente; cada pieza va de su posición, tamaño, giro y opacidad a la del otro (con suavizado opcional). Las piezas se emparejan por id o por su forma y color.
+- **fps**, **🔁 bucle** y **vibración de recorte** (suave, media o fuerte): los personajes tiemblan un poco en cada cuadro, como si se hubieran colocado a mano. Las piezas grandes (cielo, suelo, colinas) no vibran.
+- **Reproducir** (`Espacio`) dentro del lienzo; al pausar quedas en ese fotograma para corregirlo. `,` y `.` cambian de fotograma; `Inicio`/`Fin` van al primero o al último. **⛶ Ver** la abre a pantalla completa.
+- **♪ Audio**: elige un archivo de música o narración para ensayar la sincronía y para meterlo en el video. No se sube a la base (solo vale en esa pestaña).
+- **🎬 Exportar ▾**: **video MP4** (o WebM si el navegador no graba MP4) en 1080p, 720p o 480p con el audio elegido (opción «repetir la animación hasta que termine el audio»); **GIF animado** (640×360 recomendado); **página HTML animada** que se reproduce sola sin conexión; y **PNG** del fotograma (1920×1080).
+  El video se graba en tiempo real: tarda lo mismo que la animación y la pestaña debe quedar visible. Las imágenes por dirección web solo se incluyen si su sitio lo permite.
+- **Enlace de solo lectura**: `#animacion/<id>` reproduce la animación a pantalla completa y se actualiza en vivo (está en «Compartir»).
+
+En el JSON, la presentación guarda `"anim": { "fps": 12, "exp": 2, "bucle": true, "vib": 0 }` y cada diapositiva puede llevar `"exp"` (cuadros que dura).
+
 ## Temas, guiones e IA
 
 - **Temas (panel Diseño, sin elementos seleccionados)**: diez temas listos (Claro, Oscuro, Verde institucional, Cálido, Azul corporativo, Pizarra, Académico, Violeta, Minimalista, Alto contraste)
@@ -166,6 +189,11 @@ El botón **{ } JSON** (arriba, o **Exportar → Editar el JSON de la presentaci
 | Ctrl+Espacio (en Código) | Autocompletar |
 | Tab / Mayús+Tab (en Código) | Sangrar / quitar sangría |
 | ← → / Espacio (presentar) | Anterior / siguiente · `F` pantalla completa · `N` notas · `Esc` salir |
+| Espacio (stop motion) | Reproducir / pausar en el lienzo (Mayús+Espacio: desde el principio) |
+| `,` / `.` (stop motion) | Fotograma anterior / siguiente |
+| `+` (stop motion) | Copiar el fotograma como el siguiente |
+| `O` (stop motion) | Papel cebolla sí / no |
+| Ctrl/⌘ al arrastrar (stop motion) | Mover solo la pieza, no el personaje |
 
 ## Archivos
 
@@ -175,6 +203,8 @@ El botón **{ } JSON** (arriba, o **Exportar → Editar el JSON de la presentaci
 - `store.js` — acceso a datos (Firebase o modo local). `slides.js` — modelo de diapositivas. `sanitize.js` — limpieza del HTML.
 - `json-editor.js` (editor del JSON), `temas.js` (cambio de tema), `importar.js` (guiones Markdown/HTML), `prompt-ia.js` (prompt para IA), `resaltar.js` (colores del código).
 - `formula.js` (fórmulas LaTeX), `formato.js` (barra de formato de texto), `tabla.js` (operaciones de tablas), `vendor/katex/` (KaTeX 0.16, licencia MIT).
+- `stopmotion.js` (línea de tiempo, papel cebolla, grupos, reproducción en el lienzo), `stopmotion-nucleo.js` (motor de reproducción, vibración, intermedios, personaje y escena),
+  `stopmotion-visor.js` (pantalla completa y audio), `stopmotion-exportar.js` (video, GIF, PNG, HTML animado), `gif.js` (codificador GIF), `animacion.js` (enlace `#animacion/<id>`).
 - `version.js` — número de versión (aparece al final de la lista y en los avisos de error).
 - `firebase-config.js` — **el único archivo que debes editar** para activar Firebase.
 - `firestore.rules` — reglas de seguridad.

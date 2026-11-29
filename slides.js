@@ -4,9 +4,9 @@
 //   { orden, bg: 'css del fondo', notas: '', el: { <id>: { z: 1, h: '<div …>…</div>' } } }
 // Cada elemento es un trozo de HTML con posición absoluta sobre un lienzo de 1280×720.
 
-import { nodoDesdeHTML, limpiarRaiz, declaracionSegura, limpiarEstilo, dividirDecls, analizarCss, cssATexto, cssBonito, limpiarCss, nsDeCss } from './sanitize.js?v=2026.11.03-b';
-import { pintarFormula } from './formula.js?v=2026.11.03-b';
-import { pintarCodigo, textoDeCodigo } from './resaltar.js?v=2026.11.03-b';
+import { nodoDesdeHTML, limpiarRaiz, declaracionSegura, limpiarEstilo, dividirDecls, analizarCss, cssATexto, cssBonito, limpiarCss, nsDeCss } from './sanitize.js?v=2026.11.29-a';
+import { pintarFormula } from './formula.js?v=2026.11.29-a';
+import { pintarCodigo, textoDeCodigo } from './resaltar.js?v=2026.11.29-a';
 
 export const ANCHO = 1280;
 export const ALTO = 720;
@@ -657,12 +657,45 @@ ${secciones}
 </script></body></html>`;
 }
 
+// ── Stop motion: ajustes de la animación y exposición de cada fotograma ──
+
+/** Ajustes por defecto: cuadros por segundo, exposición (cuántos cuadros dura cada fotograma), bucle y vibración. */
+export const ANIM_DEF = { fps: 12, exp: 2, bucle: true, vib: 0 };
+export const FPS_VALIDOS = [4, 6, 8, 10, 12, 15, 24, 25, 30];
+export const EXP_MAX = 600;
+
+/** Exposición válida (entero 1…600) o null. */
+export function expSegura(v) {
+  const n = Math.round(Number(v));
+  return Number.isFinite(n) && n >= 1 && n <= EXP_MAX ? n : null;
+}
+
+/** Ajustes de animación guardados en la presentación, validados (o null si no hay). */
+export function animSegura(a) {
+  if (!a || typeof a !== 'object' || Array.isArray(a)) return null;
+  const fps = FPS_VALIDOS.includes(Number(a.fps)) ? Number(a.fps) : ANIM_DEF.fps;
+  const exp = expSegura(a.exp) || ANIM_DEF.exp;
+  const vib = [0, 1, 2, 3].includes(Number(a.vib)) ? Number(a.vib) : 0;
+  return { fps, exp, bucle: a.bucle !== false, vib };
+}
+
+/** Ajustes vigentes de una presentación (con los valores por defecto si no tiene). */
+export function animDe(pres) {
+  return animSegura(pres && pres.anim) || { ...ANIM_DEF };
+}
+
+/** Exposición de un fotograma (la suya o la de la animación). */
+export function expDe(slide, anim) {
+  return expSegura(slide && slide.exp) || (anim && anim.exp) || ANIM_DEF.exp;
+}
+
 /** Valida y limpia un objeto importado desde JSON. */
 export function sanearImportado(obj) {
   if (!obj || typeof obj !== 'object' || !Array.isArray(obj.diapositivas)) throw new Error('El archivo no parece una presentación.');
   const titulo = String(obj.titulo || 'Presentación importada').slice(0, 120);
   const paleta = obj.tema === 'personalizado' ? paletaSegura(obj.paleta) : null;
   const tema = TEMAS[obj.tema] ? obj.tema : paleta ? 'personalizado' : 'claro';
+  const anim = animSegura(obj.anim);
   const diapositivas = obj.diapositivas.slice(0, 300).map((s) => {
     const el = {};
     const entradas = Array.isArray(s.el) ? s.el : Object.values(s.el || {});
@@ -671,8 +704,9 @@ export function sanearImportado(obj) {
       if (h) el[nuevoId()] = { z: Number.isFinite(e.z) ? e.z : i + 1, h };
     });
     const bg = typeof s.bg === 'string' && declaracionSegura('background:' + s.bg) ? s.bg : '#ffffff';
-    return { bg, notas: String(s.notas || '').slice(0, 5000), el };
+    const exp = expSegura(s.exp);
+    return { bg, notas: String(s.notas || '').slice(0, 5000), el, ...(exp ? { exp } : {}) };
   });
   if (!diapositivas.length) throw new Error('La presentación no tiene diapositivas.');
-  return { titulo, tema, ...(tema === 'personalizado' ? { paleta } : {}), diapositivas };
+  return { titulo, tema, ...(tema === 'personalizado' ? { paleta } : {}), ...(anim ? { anim } : {}), diapositivas };
 }

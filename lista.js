@@ -1,9 +1,10 @@
 // Lista de presentaciones: tarjetas, crear, renombrar, duplicar, eliminar, importar.
 
-import { S, E } from './estado.js?v=2026.11.03-b';
-import { h, aviso, pedir, confirmar, abrirMenu, hace } from './ui.js?v=2026.11.03-b';
-import { TEMAS, diapositivaDesdeLayout, pintarDiapositiva, sanearImportado } from './slides.js?v=2026.11.03-b';
-import { descargarJSON } from './exportar.js?v=2026.11.03-b';
+import { S, E } from './estado.js?v=2026.11.29-a';
+import { h, aviso, pedir, confirmar, abrirMenu, hace } from './ui.js?v=2026.11.29-a';
+import { TEMAS, diapositivaDesdeLayout, pintarDiapositiva, sanearImportado, ANIM_DEF } from './slides.js?v=2026.11.29-a';
+import { diapositivaEscena } from './stopmotion-nucleo.js?v=2026.11.29-a';
+import { descargarJSON } from './exportar.js?v=2026.11.29-a';
 
 let unsub = null;
 let cableado = false;
@@ -30,6 +31,7 @@ function preparar() {
   if (cableado) return;
   cableado = true;
   document.getElementById('btn-nueva').addEventListener('click', nueva);
+  document.getElementById('btn-nueva-anim').addEventListener('click', nuevaAnimacion);
   document.getElementById('btn-importar').addEventListener('click', () => E.inputImportar.click());
   E.inputImportar.addEventListener('change', async () => {
     const f = E.inputImportar.files && E.inputImportar.files[0];
@@ -60,6 +62,18 @@ async function nueva() {
   } catch (e) {
     console.error(e);
     aviso('No se pudo crear la presentación. Revisa la conexión y las reglas de Firestore.', 'error', 5000);
+  }
+}
+
+async function nuevaAnimacion() {
+  const r = await pedir({ titulo: 'Nueva animación stop motion', etiqueta: 'Título', valor: 'Animación sin título', ok: 'Crear' });
+  if (!r) return;
+  try {
+    const id = await S.store.crearPresentacion({ titulo: r.valor, tema: 'claro', anim: { ...ANIM_DEF } }, [diapositivaEscena()]);
+    location.hash = `#presentaciones/${id}`;
+  } catch (e) {
+    console.error(e);
+    aviso('No se pudo crear la animación. Revisa la conexión y las reglas de Firestore.', 'error', 5000);
   }
 }
 
@@ -95,6 +109,7 @@ function tarjeta(p) {
     abrirMenu(e.currentTarget, [
       { texto: 'Abrir', icono: '✎', fn: () => { location.hash = `#presentaciones/${p.id}`; } },
       { texto: 'Presentar', icono: '▶', fn: () => { location.hash = `#presentar/${p.id}/1`; } },
+      { texto: 'Reproducir como animación', icono: '🎞', fn: () => { location.hash = `#animacion/${p.id}`; } },
       { texto: 'Cambiar título', icono: 'T', fn: () => renombrar(p) },
       { texto: 'Duplicar', icono: '⧉', fn: () => duplicar(p) },
       { texto: 'Descargar copia (.json)', icono: '⇩', fn: () => descargarJSON(p.id).catch(() => aviso('No se pudo exportar.', 'error')) },
@@ -105,7 +120,7 @@ function tarjeta(p) {
   return h('article', { class: 'tarjeta' }, mini,
     h('div', { class: 'tarjeta-info' },
       h('div', { class: 'tarjeta-texto', onclick: () => { location.hash = `#presentaciones/${p.id}`; } },
-        h('b', {}, p.titulo || 'Sin título'), h('small', {}, `Editada ${hace(p.actualizado)}`)),
+        h('b', {}, p.anim ? '🎞 ' : '', p.titulo || 'Sin título'), h('small', {}, `${p.anim ? 'Animación · ' : ''}Editada ${hace(p.actualizado)}`)),
       menu));
 }
 

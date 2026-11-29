@@ -53,12 +53,13 @@ export function modal({ titulo, cuerpo, acciones = [], ancho = 420, alCerrar, cl
   pilaModales.push(yo);
   let cerrado = false;
   let consultando = false;
-  function cerrar(valor) {
+  function cerrar(valor, confirmado = false) {
     if (cerrado || consultando) return;
     // Cerrar sin elegir (Esc, clic fuera) puede requerir confirmación si hay cambios sin guardar.
-    if (valor === null && antesDeCerrar) {
+    // (Una vez confirmado se cierra sin volver a preguntar; antes se repetía la consulta sin fin.)
+    if (valor === null && antesDeCerrar && !confirmado) {
       consultando = true;
-      Promise.resolve(antesDeCerrar()).then((ok) => { consultando = false; if (ok) cerrar(valor); });
+      Promise.resolve(antesDeCerrar()).then((ok) => { consultando = false; if (ok) cerrar(valor, true); });
       return;
     }
     cerrado = true; modalesAbiertos--;

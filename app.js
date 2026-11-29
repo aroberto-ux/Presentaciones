@@ -2,15 +2,17 @@
 //   #presentaciones              → lista
 //   #presentaciones/<id>[/<n>]   → editor (diapositiva n)
 //   #presentar/<id>[/<n>]        → modo presentar
+//   #animacion/<id>[/<n>]        → reproducir la animación stop motion (solo lectura)
 
-import { S, E } from './estado.js?v=2026.11.03-b';
-import { iniciarStore } from './store.js?v=2026.11.03-b';
-import { opciones } from './firebase-config.js?v=2026.11.03-b';
-import { $, aviso, h } from './ui.js?v=2026.11.03-b';
-import { VERSION } from './version.js?v=2026.11.03-b';
-import { entrarLista, salirLista } from './lista.js?v=2026.11.03-b';
-import { entrarEditor, salirEditor } from './editor.js?v=2026.11.03-b';
-import { entrarPresentar, salirPresentar } from './presentar.js?v=2026.11.03-b';
+import { S, E } from './estado.js?v=2026.11.29-a';
+import { iniciarStore } from './store.js?v=2026.11.29-a';
+import { opciones } from './firebase-config.js?v=2026.11.29-a';
+import { $, aviso, h } from './ui.js?v=2026.11.29-a';
+import { VERSION } from './version.js?v=2026.11.29-a';
+import { entrarLista, salirLista } from './lista.js?v=2026.11.29-a';
+import { entrarEditor, salirEditor } from './editor.js?v=2026.11.29-a';
+import { entrarPresentar, salirPresentar } from './presentar.js?v=2026.11.29-a';
+import { entrarAnimacion, salirAnimacion } from './animacion.js?v=2026.11.29-a';
 
 function referencias() {
   Object.assign(E, {
@@ -35,21 +37,23 @@ function ruta() {
   const partes = decodeURIComponent(location.hash.replace(/^#\/?/, '')).split('/').filter(Boolean);
   const [vista, id, n] = partes;
   if (vista === 'presentar' && id) return { vista: 'presentar', id, n };
+  if (vista === 'animacion' && id) return { vista: 'animacion', id, n };
   if (vista === 'presentaciones' && id) return { vista: 'editor', id, n };
   return { vista: 'lista' };
 }
 
 function ocultarTodo() {
-  salirLista(); salirEditor(); salirPresentar();
+  salirLista(); salirEditor(); salirPresentar(); salirAnimacion();
   E.vistaLogin.hidden = true;
 }
 
 function enrutar() {
   if (S.store.necesitaLogin) { ocultarTodo(); E.vistaLogin.hidden = false; return; }
   const r = ruta();
-  if (r.vista === 'presentar') { salirLista(); salirEditor(); entrarPresentar(r.id, r.n); }
-  else if (r.vista === 'editor') { salirLista(); salirPresentar(); E.vistaLogin.hidden = true; entrarEditor(r.id, r.n); }
-  else { salirEditor(); salirPresentar(); E.vistaLogin.hidden = true; entrarLista(); }
+  if (r.vista === 'presentar') { salirLista(); salirEditor(); salirAnimacion(); entrarPresentar(r.id, r.n); }
+  else if (r.vista === 'animacion') { salirLista(); salirEditor(); salirPresentar(); E.vistaLogin.hidden = true; entrarAnimacion(r.id, r.n); }
+  else if (r.vista === 'editor') { salirLista(); salirPresentar(); salirAnimacion(); E.vistaLogin.hidden = true; entrarEditor(r.id, r.n); }
+  else { salirEditor(); salirPresentar(); salirAnimacion(); E.vistaLogin.hidden = true; entrarLista(); }
 }
 
 // ── Aviso visible de errores (para saber qué falla sin abrir la consola) ──

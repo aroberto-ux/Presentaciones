@@ -1,26 +1,29 @@
 // Editor: lienzo visual tipo Canva + editor de código + colaboración en vivo.
 
-import { S, E } from './estado.js?v=2026.11.03-b';
-import { h, $, $$, aviso, modal, pedir, confirmar, abrirMenu, cerrarMenu, hayModal, copiarTexto, iniciales } from './ui.js?v=2026.11.03-b';
+import { S, E } from './estado.js?v=2026.11.29-a';
+import { h, $, $$, aviso, modal, pedir, confirmar, abrirMenu, cerrarMenu, hayModal, copiarTexto, iniciales } from './ui.js?v=2026.11.29-a';
 import {
   ANCHO, ALTO, LIMITE_BYTES, TEMAS, LAYOUTS, r1, nuevoId, elementoNuevo, htmlImagen, htmlTexto,
   diapositivaDesdeLayout, reconciliar, pintarDiapositiva, aplicarFondo, htmlDeNodo, limpiarHtmlElemento,
   leerCaja, fijarRotacion, idsOrdenados, serializarCodigo, serializarElemento, parsearCodigo, parsearElemento,
   pesoDiapositiva, esEstilo, temaDePres, paletaSegura,
-} from './slides.js?v=2026.11.03-b';
-import { retemarDiapositiva, escalarTextoHtml } from './temas.js?v=2026.11.03-b';
-import { abrirImportador } from './importar.js?v=2026.11.03-b';
-import { abrirPromptIA } from './prompt-ia.js?v=2026.11.03-b';
-import { abrirEditorJson } from './json-editor.js?v=2026.11.03-b';
-import { nodoDesdeHTML } from './sanitize.js?v=2026.11.03-b';
-import { descargarHTML, descargarJSON, imprimir } from './exportar.js?v=2026.11.03-b';
-import { crearEditorCodigo, crearEditorPlano } from './codigo-editor.js?v=2026.11.03-b';
-import { pintarFormula, errorTex, texAHtml, EJEMPLOS, PALETA } from './formula.js?v=2026.11.03-b';
-import { interiorLinea, contraste } from './slides.js?v=2026.11.03-b';
-import { crearBarraTexto } from './formato.js?v=2026.11.03-b';
-import { LENGUAJES, TEMAS_CODIGO, pintarCodigo, textoDeCodigo } from './resaltar.js?v=2026.11.03-b';
-import { agregarFila, quitarFila, agregarColumna, quitarColumna, alternarEncabezado, tieneEncabezado, celdaVecina } from './tabla.js?v=2026.11.03-b';
-import { iniciarPaneles, alternarModoCodigo, pestanaActiva, aplicar as aplicarPaneles } from './paneles.js?v=2026.11.03-b';
+} from './slides.js?v=2026.11.29-a';
+import { retemarDiapositiva, escalarTextoHtml } from './temas.js?v=2026.11.29-a';
+import { abrirImportador } from './importar.js?v=2026.11.29-a';
+import { abrirPromptIA } from './prompt-ia.js?v=2026.11.29-a';
+import { abrirEditorJson } from './json-editor.js?v=2026.11.29-a';
+import { nodoDesdeHTML } from './sanitize.js?v=2026.11.29-a';
+import { descargarHTML, descargarJSON, imprimir } from './exportar.js?v=2026.11.29-a';
+import { crearEditorCodigo, crearEditorPlano } from './codigo-editor.js?v=2026.11.29-a';
+import { pintarFormula, errorTex, texAHtml, EJEMPLOS, PALETA } from './formula.js?v=2026.11.29-a';
+import { interiorLinea, contraste } from './slides.js?v=2026.11.29-a';
+import { crearBarraTexto } from './formato.js?v=2026.11.29-a';
+import { LENGUAJES, TEMAS_CODIGO, pintarCodigo, textoDeCodigo } from './resaltar.js?v=2026.11.29-a';
+import { agregarFila, quitarFila, agregarColumna, quitarColumna, alternarEncabezado, tieneEncabezado, celdaVecina } from './tabla.js?v=2026.11.29-a';
+import { iniciarPaneles, alternarModoCodigo, pestanaActiva, aplicar as aplicarPaneles } from './paneles.js?v=2026.11.29-a';
+import { crearStopMotion } from './stopmotion.js?v=2026.11.29-a';
+import { diapositivaEscena } from './stopmotion-nucleo.js?v=2026.11.29-a';
+import { visorAbierto } from './stopmotion-visor.js?v=2026.11.29-a';
 
 let enEditor = false;
 let cableado = false;
@@ -46,6 +49,7 @@ let arrastrandoDiap = null;
 let nudge = null;
 let pegados = 0;
 const empuje = new Map();
+let SM = null;                 // apartado de stop motion (stopmotion.js)
 
 // ── Acceso rápido ───────────────────────────────────────────────────────
 
@@ -97,14 +101,18 @@ export function entrarEditor(pid, n) {
   E.presencia.hidden = S.store.modo !== 'firebase';
   actualizarBotonesUndo();
   cambiarTab('diseno');
+  SM.entrar(pid);
   ajustarEscala();
 
   subs.push(S.store.suscribirPresentacion(pid, (p) => {
     if (!enEditor) return;
     if (!p) { aviso('Esa presentación no existe o ya no tienes acceso.', 'error'); location.hash = '#presentaciones'; return; }
+    const animAntes = JSON.stringify((S.pres && S.pres.anim) || null);
     S.pres = p;
     if (document.activeElement !== E.titulo) E.titulo.value = p.titulo || '';
     document.title = `${p.titulo || 'Presentación'} · Presentaciones`;
+    SM.alCargarPres(p);
+    if (SM.activo() && animAntes !== JSON.stringify(p.anim || null)) { SM.pintarTodo(); if (!S.sel) { panelClave = ''; actualizarPanel(); } }
   }));
   subs.push(S.store.suscribirDiapositivas(pid, alRecibirSlides));
   subs.push(S.store.suscribirPresencia(pid, (lista) => { S.usuarios = lista; refrescarPresencia(); }));
@@ -121,6 +129,8 @@ export function salirEditor() {
   if (!enEditor) return;
   if (S.editando) finalizarEdicion();
   vaciarPendientes();
+  SM.salir();
+  const v = visorAbierto(); if (v) v.cerrar();
   enEditor = false;
   subs.forEach((f) => { try { f(); } catch { /* ignorar */ } });
   subs = [];
@@ -138,7 +148,7 @@ function vaciarPendientes() {
   if (CE && codigoSucio && E.autoAplicar.checked) { clearTimeout(timers.auto); aplicarCodigo({ auto: true }); }
   cerrarSesionAuto();
   guardarNotas();
-  if (nudge) { clearTimeout(nudge.t); const { id, antes } = nudge; nudge = null; terminarGesto(id, antes); }
+  if (nudge) { clearTimeout(nudge.t); const { id, antes, ids } = nudge; nudge = null; if (ids) cometerVarios(ids, antes); else terminarGesto(id, antes); }
   for (const [id, t] of empuje) { clearTimeout(t); empuje.delete(id); enviarEl(id); }
 }
 
@@ -183,6 +193,8 @@ function alRecibirSlides(lista) {
   pintarMiniaturas();
   pintarLienzo();
   if (cambioDeSlide) actualizarHash();
+  SM.alCargarPres(S.pres);
+  SM.pintarTodo();
 }
 
 function pintarLienzo() {
@@ -299,6 +311,7 @@ function programarMiniatura(sid) {
     m.__firma = firma(s);
     pintarDiapositiva(m.querySelector('.diap'), s);
   }, 350);
+  SM.programarCuadro(sid);
 }
 
 function menuDiap(ancla, sid) {
@@ -406,6 +419,7 @@ function irADiapositiva(sid) {
   sincronizarCodigo(true);
   actualizarHash();
   publicarPresencia();
+  SM.pintarTodo();
 }
 
 function irRelativo(d) {
@@ -531,7 +545,7 @@ function terminarGesto(id, antes) {
 
 function seleccionar(id) {
   if (S.editando && S.editando !== id) finalizarEdicion();
-  if (nudge && nudge.id !== id) { clearTimeout(nudge.t); const { id: nid, antes } = nudge; nudge = null; terminarGesto(nid, antes); }
+  if (nudge && nudge.id !== id && !(nudge.ids && nudge.ids.includes(id))) { clearTimeout(nudge.t); const { id: nid, antes, ids } = nudge; nudge = null; if (ids) cometerVarios(ids, antes); else terminarGesto(nid, antes); }
   S.sel = id;
   actualizarOverlay();
   actualizarPanel();
@@ -885,6 +899,10 @@ function mostrarGuias(gx, gy) {
 
 function iniciarMover(e, n) {
   const id = n.dataset.eid;
+  if (SM.activo()) {
+    const u = SM.unidad(id, { forzarPieza: e.ctrlKey || e.metaKey });
+    if (u.ids.length > 1) { iniciarMoverGrupo(e, u.ids, u.tipo); return; }
+  }
   const inicio = aStage(e);
   const c0 = leerCaja(n);
   const antes = copiaEl(id);
@@ -910,6 +928,78 @@ function iniciarMover(e, n) {
     S.ocupado.delete(id);
     if (movido) { terminarGesto(id, antes); refrescarTrasCambio(); }
   });
+}
+
+/** Mueve varias piezas a la vez (un personaje del stop motion). Un solo paso de deshacer. */
+function iniciarMoverGrupo(e, ids, tipo = 'grupo') {
+  const nodos = ids.map(nodoPorId).filter(Boolean);
+  const cajas = nodos.map(leerCaja);
+  const antes = {};
+  for (const n of nodos) antes[n.dataset.eid] = copiaEl(n.dataset.eid);
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const c of cajas) { x0 = Math.min(x0, c.x); y0 = Math.min(y0, c.y); x1 = Math.max(x1, c.x + c.w); y1 = Math.max(y1, c.y + c.h); }
+  const enGrupo = new Set(ids);
+  const otros = Array.from(E.stage.children).filter((c) => c.dataset && c.dataset.eid && !enGrupo.has(c.dataset.eid) && c.dataset.t !== 'estilo').map(leerCaja);
+  const inicio = aStage(e);
+  let movido = false;
+  ids.forEach((x) => S.ocupado.add(x));
+  arrastrar(e, (ev) => {
+    const p = aStage(ev);
+    let dx = p.x - inicio.x, dy = p.y - inicio.y;
+    if (!movido && Math.hypot(dx, dy) * S.escala < 3) return;
+    movido = true;
+    if (ev.shiftKey) { if (Math.abs(dx) > Math.abs(dy)) dy = 0; else dx = 0; }
+    let gx = null, gy = null;
+    if (!ev.altKey) {
+      const sn = ajustarSnap(x0 + dx, y0 + dy, x1 - x0, y1 - y0, otros);
+      dx = sn.x - x0; dy = sn.y - y0; gx = sn.gx; gy = sn.gy;
+    }
+    mostrarGuias(gx, gy);
+    nodos.forEach((n, k) => { n.style.left = r1(cajas[k].x + dx) + 'px'; n.style.top = r1(cajas[k].y + dy) + 'px'; });
+    actualizarOverlay();
+  }, () => {
+    mostrarGuias(null, null);
+    ids.forEach((x) => S.ocupado.delete(x));
+    if (movido) {
+      if (tipo === 'auto') SM.agruparNodos(ids); // queda como grupo para que no se mezcle con otras piezas al acercarse
+      cometerVarios(ids, antes); refrescarTrasCambio();
+    }
+  });
+}
+
+/** Registra en un solo paso de deshacer los cambios hechos a mano sobre varios nodos del lienzo. */
+function cometerVarios(ids, antes) {
+  const sl = slideActual();
+  if (!sl) return;
+  const cambios = [];
+  for (const id of ids) {
+    const n = nodoPorId(id);
+    if (!n || !antes[id]) continue;
+    clearTimeout(empuje.get(id)); empuje.delete(id);
+    const hn = htmlDeNodo(n);
+    n.__h = hn;
+    if (hn !== antes[id].h) cambios.push({ id, antes: antes[id], despues: { z: sl.el && sl.el[id] ? sl.el[id].z : antes[id].z, h: hn } });
+  }
+  if (cambios.length) aplicarCambios(sl.id, cambios, null);
+  SM.marcarCambio();
+}
+
+/** Agrega varios elementos de una vez (un personaje recortado). Devuelve sus ids. */
+function agregarVarios(htmls) {
+  const sl = slideActual();
+  if (!sl) return [];
+  let z = maxZ(sl);
+  const cambios = [];
+  for (const html of htmls) {
+    const limpio = limpiarHtmlElemento(html);
+    if (limpio) cambios.push({ id: nuevoId(), antes: null, despues: { z: ++z, h: limpio } });
+  }
+  const el = { ...(sl.el || {}) };
+  for (const c of cambios) el[c.id] = c.despues;
+  if (pesoDiapositiva({ ...sl, el }) > LIMITE_BYTES) { aviso('La diapositiva ya pesa demasiado para añadir más.', 'error'); return []; }
+  aplicarCambios(sl.id, cambios, null);
+  SM.marcarCambio();
+  return cambios.map((c) => c.id);
 }
 
 function iniciarRedimension(e, dir) {
@@ -1050,6 +1140,7 @@ function alDobleClic(e) {
 
 function actualizarOverlay() {
   const n = nodoSel();
+  SM.pintarCajaGrupo(n ? S.sel : null);
   if (!n) { E.selbox.hidden = true; return; }
   const c = leerCaja(n);
   const st = E.selbox.style;
@@ -1497,6 +1588,7 @@ function panelElemento(n) {
   raiz.append(h('div', { class: 'tipo-sel' }, nombres[tipo] || 'Elemento',
     h('span', { class: 'grupo' }, botonCorto('⧉', duplicarSel, { titulo: 'Duplicar (Ctrl+D)' }), botonCorto('🗑', eliminarSel, { titulo: 'Eliminar (Supr)', clase: 'peligro' }))));
 
+  if (SM.activo()) raiz.append(SM.seccionElemento(n));
   if (tipo === 'formula') raiz.append(seccionFormula(n));
   if (tipo === 'linea') raiz.append(seccionLinea(n));
   if (tipo === 'tabla') raiz.append(seccionTabla(n));
@@ -1701,6 +1793,7 @@ function panelSlide() {
     antes = null;
   });
   P.bgColor = color;
+  if (SM.activo()) raiz.append(SM.seccionFotograma());
   raiz.append(seccionTema());
   raiz.append(seccion('Fondo de la diapositiva',
     h('div', { class: 'fila' }, h('label', { class: 'num' }, 'Color', color)),
@@ -1727,7 +1820,7 @@ function panelSlide() {
 
 function actualizarPanel() {
   const n = nodoSel();
-  const clave = `${S.sid}|${S.sel}|${n ? n.dataset.t : ''}`;
+  const clave = `${S.sid}|${S.sel}|${n ? n.dataset.t : ''}|${SM.activo() ? 'sm' : ''}`;
   if (clave !== panelClave) {
     panelClave = clave;
     E.tabDiseno.replaceChildren(n ? panelElemento(n) : panelSlide());
@@ -2093,6 +2186,7 @@ function compartir() {
   const cuerpo = [
     fila('Para editar', `${base}#presentaciones/${S.pid}`),
     fila('Para presentar (solo lectura)', `${base}#presentar/${S.pid}/1`),
+    fila('Para ver la animación stop motion (solo lectura)', `${base}#animacion/${S.pid}`),
   ];
   if (S.store.modo === 'local') cuerpo.push(h('p', {}, 'Estás en modo local: estos enlaces solo funcionan en este navegador. Configura Firebase para compartir de verdad.'));
   else cuerpo.push(h('p', {}, 'Quien tenga el enlace y acceso a la página podrá editar, según las reglas de Firestore que hayas publicado.'));
@@ -2111,8 +2205,12 @@ async function aplicarPlanJson(plan) {
   S.undo = []; S.redo = []; S.sel = null;
   actualizarBotonesUndo();
   if (plan.pres) {
-    if (S.pres) { S.pres.titulo = plan.pres.titulo; S.pres.tema = plan.pres.tema; if (plan.pres.paleta) S.pres.paleta = plan.pres.paleta; else delete S.pres.paleta; }
-    await S.store.actualizarPresentacion(S.pid, { titulo: plan.pres.titulo, tema: plan.pres.tema, paleta: plan.pres.paleta || S.store.BORRAR });
+    if (S.pres) {
+      S.pres.titulo = plan.pres.titulo; S.pres.tema = plan.pres.tema;
+      if (plan.pres.paleta) S.pres.paleta = plan.pres.paleta; else delete S.pres.paleta;
+      if (plan.pres.anim) S.pres.anim = plan.pres.anim; else delete S.pres.anim;
+    }
+    await S.store.actualizarPresentacion(S.pid, { titulo: plan.pres.titulo, tema: plan.pres.tema, paleta: plan.pres.paleta || S.store.BORRAR, anim: plan.pres.anim || S.store.BORRAR });
   }
   for (const c of plan.crear) await S.store.crearDiapositiva(S.pid, { ...c.datos, orden: c.orden }, c.id);
   for (const u of plan.actualizar) { await S.store.actualizarDiapositiva(S.pid, u.id, u.parche); programarMiniatura(u.id); }
@@ -2128,6 +2226,11 @@ function menuExportar(ancla) {
     { texto: 'Descargar como HTML (para presentar sin conexión)', icono: '⇩', fn: () => descargarHTML(S.pres, S.slides) },
     { texto: 'Copia de seguridad (.json)', icono: '⇩', fn: () => descargarJSON(S.pid).catch(() => aviso('No se pudo exportar.', 'error')) },
     { texto: 'Imprimir / guardar como PDF', icono: '🖶', fn: () => imprimir(S.slides) },
+    '-',
+    { texto: 'Animación stop motion: video MP4 / WebM…', icono: '🎬', fn: () => { vaciarPendientes(); SM.abrirExportar('video'); } },
+    { texto: 'Animación stop motion: GIF animado…', icono: '🖼', fn: () => { vaciarPendientes(); SM.abrirExportar('gif'); } },
+    { texto: 'Animación stop motion: HTML animado', icono: '⇩', fn: () => { vaciarPendientes(); SM.exportarHTML(); } },
+    { texto: 'Esta diapositiva como imagen PNG', icono: '📷', fn: () => { vaciarPendientes(); SM.exportarPNG(); } },
   ], { alineado: 'der' });
 }
 
@@ -2139,6 +2242,25 @@ function empujarTeclado(dx, dy) {
   const n = nodoSel();
   if (!n) return;
   const id = n.dataset.eid;
+  if (SM.activo()) {
+    const u = SM.unidad(id);
+    if (u.ids.length > 1) {
+      const clave = u.ids.join(',');
+      if (!nudge || nudge.clave !== clave) {
+        if (nudge) { clearTimeout(nudge.t); const { id: nid, antes: a, ids: nids } = nudge; nudge = null; if (nids) cometerVarios(nids, a); else terminarGesto(nid, a); }
+        const antes = {};
+        for (const x of u.ids) antes[x] = copiaEl(x);
+        nudge = { id, ids: u.ids, clave, antes };
+        if (u.tipo === 'auto') SM.agruparNodos(u.ids);
+      }
+      for (const x of u.ids) { const m = nodoPorId(x); if (!m) continue; const c = leerCaja(m); m.style.left = r1(c.x + dx) + 'px'; m.style.top = r1(c.y + dy) + 'px'; }
+      actualizarOverlay();
+      clearTimeout(nudge.t);
+      nudge.t = setTimeout(() => { const nn = nudge; nudge = null; if (nn) { cometerVarios(nn.ids, nn.antes); refrescarTrasCambio(); } }, 350);
+      return;
+    }
+  }
+  if (nudge && nudge.ids) { clearTimeout(nudge.t); const nn = nudge; nudge = null; cometerVarios(nn.ids, nn.antes); }
   if (!nudge || nudge.id !== id) nudge = { id, antes: copiaEl(id) };
   const c = leerCaja(n);
   n.style.left = r1(c.x + dx) + 'px';
@@ -2165,6 +2287,7 @@ function alTeclear(e) {
     return;
   }
   if (escribiendo) return;
+  if (SM.activo() && !e.altKey && SM.teclas(e)) { e.preventDefault(); return; }
   const paso = e.shiftKey ? 10 : 1;
   switch (e.key) {
     case 'Delete': case 'Backspace': if (S.sel) { e.preventDefault(); eliminarSel(); } break;
@@ -2203,6 +2326,36 @@ function prepararUnaVez() {
   if (cableado) return;
   cableado = true;
 
+  SM = crearStopMotion({
+    E: { dock: $('#sm-dock'), cebolla: $('#cebolla'), vista: $('#sm-vista'), cajaGrupo: $('#sm-caja-grupo'), boton: $('#btn-stop') },
+    pres: () => S.pres, slides: () => S.slides, sid: () => S.sid, selId: () => S.sel,
+    slideActual, slidePorId, nodoPorId, copiaEl,
+    nodos: () => Array.from(E.stage.children).filter((c) => c.dataset && c.dataset.eid && c.dataset.t !== 'estilo'),
+    irA: (sid) => { if (sid === S.sid) { pintarMiniaturas(); SM.pintarTodo(); } else irADiapositiva(sid); },
+    duplicar: duplicarDiap,
+    eliminar: eliminarDiap,
+    crearVarias: (datos) => crearVarias(datos),
+    agregarVarios,
+    cometer: (ids, antes) => { cometerVarios(ids, antes); refrescarTrasCambio(); },
+    seleccionar,
+    guardarExp: (sid, exp) => {
+      const sl = slidePorId(sid);
+      if (!sl) return;
+      sl.exp = exp;
+      S.store.actualizarDiapositiva(S.pid, sid, { exp });
+      if (sid === S.sid && !S.sel) { panelClave = ''; actualizarPanel(); }
+    },
+    guardarAnim: (anim) => {
+      if (S.pres) S.pres.anim = anim;
+      S.store.actualizarPresentacion(S.pid, { anim });
+    },
+    prepararReproduccion: () => { if (S.editando) finalizarEdicion(); vaciarPendientes(); seleccionar(null); },
+    refrescarPanel: () => { panelClave = ''; actualizarPanel(); },
+    actualizarOverlay: () => actualizarOverlay(),
+    ajustarEscala: () => ajustarEscala(),
+  });
+  $('#btn-stop').addEventListener('click', () => { if (S.editando) finalizarEdicion(); SM.alternar(); });
+
   E.stage.addEventListener('pointerdown', alPresionarLienzo);
   E.stage.addEventListener('dblclick', alDobleClic);
   E.stage.addEventListener('dragstart', (e) => e.preventDefault());
@@ -2224,6 +2377,7 @@ function prepararUnaVez() {
   $('#btn-json').addEventListener('click', editarJson);
   $('#btn-exportar').addEventListener('click', (e) => menuExportar(e.currentTarget));
   $('#btn-presentar').addEventListener('click', () => {
+    SM.detener();
     vaciarPendientes();
     const i = Math.max(0, S.slides.findIndex((s) => s.id === S.sid));
     location.hash = `#presentar/${S.pid}/${i + 1}`;
@@ -2232,6 +2386,7 @@ function prepararUnaVez() {
   $('#btn-nueva-diap').addEventListener('click', (e) => {
     abrirMenu(e.currentTarget, [
       ...LAYOUTS.map((l) => ({ texto: l.nombre, icono: '▫', fn: () => nuevaDiapositiva(l.id) })),
+      { texto: 'Escena de papel recortado (stop motion)', icono: '🎞', fn: () => crearVarias([diapositivaEscena()]) },
       '-',
       { texto: 'Importar guion o HTML…', icono: '⇪', fn: () => abrirImportador({ tema, alCrear: crearVarias }) },
       { texto: 'Crear con una IA (copiar prompt)…', icono: '✦', fn: () => abrirPromptIA({ tema }) },

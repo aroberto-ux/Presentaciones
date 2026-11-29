@@ -144,6 +144,8 @@ function limpiarAtributos(el, esRaiz, esSvg) {
     else if (esRaiz && n === 'data-anim') ok = ENTRADAS.includes(v);
     else if (esRaiz && n === 'data-bucle') ok = BUCLES.includes(v);
     else if (esRaiz && n === 'data-disp') ok = v === 'clic';
+    // Stop motion: piezas de un mismo personaje se mueven juntas
+    else if (esRaiz && n === 'data-grupo') ok = /^[\w-]{1,32}$/.test(v);
     // Bloque de código
     else if (esRaiz && n === 'data-lang') ok = el.getAttribute('data-t') === 'codigo' && LENGUAJES.test(v);
     else if (esRaiz && n === 'data-tema') ok = el.getAttribute('data-t') === 'codigo' && /^(oscuro|claro|terminal)$/.test(v);

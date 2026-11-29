@@ -2,9 +2,9 @@
 // como texto. Al aplicar, se compara con lo que hay y solo se envían los cambios; todo el contenido
 // pasa por el mismo limpiador de HTML que el resto de la página.
 
-import { h, modal, aviso, confirmar } from './ui.js?v=2026.11.03-b';
-import { TEMAS, paletaSegura, limpiarHtmlElemento, idsOrdenados, pesoDiapositiva, LIMITE_BYTES, nuevoId } from './slides.js?v=2026.11.03-b';
-import { declaracionSegura } from './sanitize.js?v=2026.11.03-b';
+import { h, modal, aviso, confirmar } from './ui.js?v=2026.11.29-a';
+import { TEMAS, paletaSegura, limpiarHtmlElemento, idsOrdenados, pesoDiapositiva, LIMITE_BYTES, nuevoId, animSegura, expSegura } from './slides.js?v=2026.11.29-a';
+import { declaracionSegura } from './sanitize.js?v=2026.11.29-a';
 
 const MAX_DIAPOSITIVAS = 300;
 const ID_EL = /^e[a-z0-9]{3,24}$/;
@@ -14,10 +14,13 @@ const ID_DIAP = /^[A-Za-z0-9_-]{1,40}$/;
 export function jsonDePresentacion(pres, slides) {
   const obj = { formato: 'presentaciones-v1', titulo: (pres && pres.titulo) || '', tema: (pres && pres.tema) || 'claro' };
   if (obj.tema === 'personalizado' && pres.paleta) obj.paleta = pres.paleta;
+  const anim = animSegura(pres && pres.anim);
+  if (anim) obj.anim = anim;
   obj.diapositivas = slides.map((s) => {
     const el = {};
     for (const id of idsOrdenados(s)) el[id] = { z: s.el[id].z, h: s.el[id].h };
-    return { id: s.id, bg: s.bg || '#ffffff', notas: s.notas || '', el };
+    const exp = expSegura(s.exp);
+    return { id: s.id, bg: s.bg || '#ffffff', notas: s.notas || '', ...(exp ? { exp } : {}), el };
   });
   return JSON.stringify(obj, null, 2);
 }
@@ -68,6 +71,9 @@ export function planDeCambios(texto, pres, slides, BORRAR) {
   if (TEMAS[obj.tema]) { tema = obj.tema; paleta = null; }
   else if (obj.tema === 'personalizado' && paletaSegura(obj.paleta)) { tema = 'personalizado'; paleta = paletaSegura(obj.paleta); }
   else if (obj.tema !== undefined) avisos.push('El tema no es válido: se conserva el actual.');
+  // animación stop motion (si se quita del texto, se elimina)
+  const anim = obj.anim == null ? null : animSegura(obj.anim);
+  if (obj.anim != null && !anim) avisos.push('«anim» no es válido: se quitó.');
 
   // diapositivas
   const usados = new Set();
@@ -95,7 +101,9 @@ export function planDeCambios(texto, pres, slides, BORRAR) {
     if (typeof d.bg === 'string' && d.bg.length <= 500 && declaracionSegura('background:' + d.bg)) bg = d.bg;
     else if (d.bg !== undefined && d.bg !== null && d.bg !== '') fondosInvalidos++;
     const notas = String(d.notas == null ? '' : d.notas).slice(0, 5000);
-    const datos = { bg, notas, el };
+    const exp = expSegura(d.exp);
+    if (d.exp != null && !exp) avisos.push(`La exposición («exp») de la diapositiva ${i + 1} debe ser un entero entre 1 y 600: se quitó.`);
+    const datos = { bg, notas, el, ...(exp ? { exp } : {}) };
     if (pesoDiapositiva(datos) > LIMITE_BYTES) return fallo(`La diapositiva ${i + 1} pesa demasiado para guardarse (quita imágenes incrustadas o usa direcciones web).`);
     finales.push({ id, existente: actuales.has(id), datos });
   }
@@ -114,6 +122,7 @@ export function planDeCambios(texto, pres, slides, BORRAR) {
     const parche = {};
     if ((s.bg || '#ffffff') !== f.datos.bg) parche.bg = f.datos.bg;
     if ((s.notas || '') !== f.datos.notas) parche.notas = f.datos.notas;
+    if ((expSegura(s.exp) || null) !== (f.datos.exp || null)) parche.exp = f.datos.exp || BORRAR;
     for (const [eid, e] of Object.entries(f.datos.el)) {
       const c = s.el && s.el[eid];
       if (!c || c.z !== e.z || c.h !== e.h) parche['el.' + eid] = { z: e.z, h: e.h };
@@ -126,12 +135,13 @@ export function planDeCambios(texto, pres, slides, BORRAR) {
   });
   const eliminar = slides.filter((s) => !usados.has(s.id)).map((s) => s.id);
 
-  const cambiaPres = titulo !== (pres.titulo || '') || tema !== (pres.tema || 'claro') || JSON.stringify(paleta || null) !== JSON.stringify((tema === 'personalizado' ? pres.paleta : null) || null);
+  const cambiaAnim = JSON.stringify(anim) !== JSON.stringify(animSegura(pres.anim));
+  const cambiaPres = cambiaAnim || titulo !== (pres.titulo || '') || tema !== (pres.tema || 'claro') || JSON.stringify(paleta || null) !== JSON.stringify((tema === 'personalizado' ? pres.paleta : null) || null);
   const modificadas = actualizar.filter((u) => !u.soloOrden).length;
   const reordenadas = actualizar.filter((u) => u.soloOrden).length;
   return {
     ok: true,
-    plan: { pres: cambiaPres ? { titulo, tema, paleta } : null, crear, actualizar, eliminar },
+    plan: { pres: cambiaPres ? { titulo, tema, paleta, anim } : null, crear, actualizar, eliminar },
     avisos,
     resumen: { crear: crear.length, modificadas, reordenadas, eliminar: eliminar.length, pres: cambiaPres },
     stats: { diapositivas: finales.length, elementos },
@@ -142,7 +152,7 @@ export function planDeCambios(texto, pres, slides, BORRAR) {
 const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 export function describirResumen(r) {
   const p = [];
-  if (r.pres) p.push('título o tema');
+  if (r.pres) p.push('título, tema o ajustes de animación');
   if (r.modificadas) p.push(`se modificarán ${plural(r.modificadas, 'diapositiva', 'diapositivas')}`);
   if (r.crear) p.push(`se crearán ${plural(r.crear, 'diapositiva', 'diapositivas')}`);
   if (r.eliminar) p.push(`se eliminarán ${plural(r.eliminar, 'diapositiva', 'diapositivas')}`);
@@ -302,7 +312,7 @@ export function abrirEditorJson({ pid, estado, BORRAR, aplicar }) {
     h('div', { class: 'json-pie' }, estadoEl, irError),
     avisosEl,
     h('p', { class: 'vacio-panel' },
-      'Cada diapositiva tiene su «id», su fondo («bg»), sus «notas» y sus elementos en «el» (cada uno con «z», el orden de capas, y «h», su HTML). ' +
+      'Cada diapositiva tiene su «id», su fondo («bg»), sus «notas», su «exp» opcional (cuántos cuadros dura como fotograma de stop motion) y sus elementos en «el» (cada uno con «z», el orden de capas, y «h», su HTML). «anim» guarda fps, exposición, bucle y vibración de la animación. ' +
       'Si conservas el id de una diapositiva o de un elemento se actualiza; si lo quitas se crea uno nuevo, y lo que borres del texto se elimina. El orden de la lista es el orden de las diapositivas. Ctrl+Enter aplica.'));
 
   let cerrarVentana = () => {};
