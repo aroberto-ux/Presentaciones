@@ -1,0 +1,158 @@
+   0.31-   7.06 Hola a todos y bienvenidos a este análisis. Hoy vamos a meternos de lleno en algo que, la verdad, para la mayoría de las grandes ciudades, parece magia pur
+   7.35-   8.98 Eliminar el caos vehicular.
+   9.27-  16.62 vamos a explorar exactamente cómo una nación transformó sus calles, que estaban totalmente saturadas, en un verdadero modelo de eficiencia a nivel internacional.
+  16.99-  19.83 Todo esto impulsado por una evolución tecnológica fascinante.
+  20.28-  20.66 Empe
+  21.54-  22.57 A ver, piécen
+  22.94-  26.06 ¿Quién no ha sentido esa frustración total de estar atrapado en el
+  26.47-  28.13 viendo cómo se nos ve el tiempo frente al vol
+  28.63-  30.30 es un dolor de cabeza a nivel mundial.
+  30.99-  35.29 pero cómo es que una pequeña isla logró básicamente erradicar este embotellamiento eterno.
+  35.93-  36.10 Bueno
+  36.50-  39.61 Singapore implementó una solución increíble hace ya varias décadas.
+  40.05-  40.33 Yo
+  40.45-  41.52 no fue un curita temporal
+  41.70-  43.17 fue una política superaudas.
+  44.08-  44.59 Sección 1
+  44.92-  46.05 el problema del tráfico
+  46.89-  48.06 Viajemos a los años 70
+  48.48-  50.57 La situación en esa época era literalmente...
+  50.72-  51.46 insostenible.
+  51.91-  52.80 Singapur es una
+  53.05-  54.58 con una escasez de tierra evidente
+  54.74-  54.81 
+  54.95-  57.76 y encima estaban experimentando un boom industrial gigante.
+  58.04-  58.11 
+  58.24-  63.68 Si la gente seguía comprando autos sin control, los embotellamientos iban a terminar asfixiando por completo la economía del
+  63.92-  63.98 
+  64.11-  67.23 Hablamos de negocios estancados y muchísimo combustible desperdiciado.
+  68.12-  68.82 El problema era
+  68.95-  69.73 Cura matem
+  70.23-  74.36 Para ese entonces, el 15% de toda la superficie del país ya era asfalto.
+  74.58-  77.88 O sea, expandir las carreteras infinitamente era físicamente imposible.
+  78.45-  82.99 El gobierno se dio cuenta rápidamente de que no podían simplemente construir más calles para salir del problema.
+  83.46-  84.41 tenían que ir a la
+  84.88-  88.39 gestionar la demanda y controlar de frente cuántos vehículos usaban esas vías.
+  89.21-  89.87 Sección 2
+  90.03-  90.93 La primera solución.
+  91.41-  92.08 A y L A
+  93.03-  94.52 y bueno, actuaron rapidísimo.
+  94.76-  97.50 En 1974, un comité armó la política
+  97.81-  98.28 Y esc
+  98.59-  99.76 ¿Solo un año después?
+  99.94- 102.81 Singapur ya estaba lanzando el primer esquema de licencias de área en
+ 102.95- 103.64 todo el mundo.
+ 103.92- 104.01 
+ 104.14- 105.00 el sistema resultó ser
+ 105.15- 106.09 tan bueno y adaptable
+ 106.37- 107.74 que para 1989
+ 107.86- 110.70 ya se había expandido para cubrir también el tráfico infernal de las
+ 111.66- 114.05 pero cómo funcionaba todo esto sin las computadoras de hoy.
+ 114.67- 117.56 pues el llamado Area Licensing Scheme, o ALS.
+ 117.69- 118.73 era totalmente manual.
+ 119.18- 119.65 Imagín
+ 119.80- 125.63 Los conductoros tenían que comprar y mostrar una licencia de papel que costaba 3 dólares diarios para poder entrar al centro en la hora pico.
+ 125.83- 126.12 [
+ 126.26- 127.58 y un detalle muy inteligente
+ 127.91- 129.69 Si en el auto iban cuatro o más personas
+ 129.84- 130.31 no pag
+ 130.74- 133.37 una táctica excelente para fomentar los viajes compartidos.
+ 134.30- 136.29 El resultado fue instantáneo.
+ 136.64- 139.08 Un asombroso 45%.
+ 139.64- 144.44 esa fue la caída drástica en el volumen de tráfico que entraba a la zona restringida casi al día
+ 144.69- 144.79 
+ 144.98- 145.76 El impacto voló
+ 146.00- 147.48 todas las expectativas iniciales.
+ 147.82- 150.18 reduciendo de paso los accidentes y la contaminación.
+ 150.47- 151.41 Un éxito total
+ 152.34- 152.94 Sección 3
+ 153.30- 154.37 El salto tecnológico
+ 154.58- 155.06 ERP
+ 155.94- 156.19 Claro
+ 156.37- 157.95 Con el tiempo el papelito quedó obsol
+ 158.45- 161.83 En 1998 nació el Electronic Road Pricing o ERP.
+ 162.01- 162.21 [
+ 162.42- 169.17 En la práctica, esto opera con unos enormes pórticos sobre las avenidas y unos dispositivos obligatorios dentro de cada auto que leen tarjetas inteligentes.
+ 169.34- 169.41 
+ 169.71- 172.49 Todo se comunica de forma inalámbrica y cobra el peaje
+ 172.87- 174.22 incluso si vas a velocidad de autopista
+ 174.54- 175.73 Cero necesidad de frenar
+ 176.64- 178.47 Y aquí está la verdadera magia del sistema
+ 178.66- 179.90 su lógica dinámica.
+ 180.16- 181.19 El precio no es fijo
+ 181.48- 184.40 Los vehículos más grandes pagan más y las tarifas suben cuando hay más
+ 184.85- 187.58 Además, las revisan cada 3 meses con un objetivo clarísimo.
+ 187.99- 189.47 garantizar que quien está pagando
+ 189.62- 190.91 pueda ir a una velocidad fluida
+ 191.28- 193.93 a su menos entre 45 y 65 kilómetros por hora.
+ 194.32- 197.22 O sea, si pagas, pero el beneficio es real y lo sientes
+ 198.13- 199.04 pero la innovación no
+ 199.45- 202.98 Hoy en día, Singapur está dando el salto hacia el ERP 2.0.
+ 203.38- 205.72 Se trata de un sistema satelital de nueva generación.
+ 205.88- 208.33 que va eliminando poco a poco esos grandes pórticos fís
+ 208.86- 211.06 ofrece información en tiempo real directamente al conductor.
+ 211.35- 215.64 y combina el pago de peajes e incluso del estacionamiento en un solo ecosistema integrado en el
+ 216.53- 217.29 Sección 4.
+ 217.72- 219.01 el impacto en números.
+ 219.86- 220.92 ¿Para qué nos hag
+ 221.04- 222.62 el contraste es simplemente abismal.
+ 223.06- 224.98 históricamente, antes de que empezaran a co
+ 225.26- 229.27 La velocidad promedio en ese centro tan asfixiado era de apenas 11 millas por hora.
+ 229.55- 230.80 prácticamente a paso de tortuga
+ 231.35- 232.46 Hoy gracias al sistema.
+ 232.60- 238.25 ERP, logran mantener velocidades de viaje super eficientes de entre 30 y 40 millas por hora en las autopistas.
+ 239.28- 240.96 y aquí va un dato contundente.
+ 241.50- 244.69 Hoy por hoy el 65% de los viajeros que van al centro
+ 244.83- 246.00 usan el transporte público.
+ 246.29- 246.35 
+ 246.51- 247.44 Y esto es fundamental.
+ 247.77- 254.46 porque las restricciones al uso del auto sólo funcionaron porque el gobierno invirtió cantidades masivas en una red de trenes y autobuses de primerísimo nivel.
+ 255.09- 258.23 Literalmente hicieron que dejar el auto en casa fuera la opción más atract
+ 259.26- 259.93 Sección 5
+ 260.34- 260.73 dinero.
+ 261.01- 262.16 política y aceptación.
+ 263.21- 264.05 Hablemos de números
+ 264.47- 266.89 A nivel operativo, este sistema es sumamente rentable.
+ 267.24- 270.70 genera unos 125 millones de dólares anuales en ingresos brutos.
+ 270.94- 273.52 Y mantenerlo funcionando cuesta apenas unos 25 millones.
+ 273.89- 276.82 Eso deja un superavit enorme de unos 100 millones de dólares.
+ 277.32- 282.35 Y aunque el gobierno siempre insiste en que esto es una herramienta puramente para gestionar el tráfico y no para recaudar,
+ 282.73- 284.89 Las finanzas son bastante, bastante sólidas.
+ 285.85- 286.09 ahora
+ 286.21- 288.40 ¿Cómo lograron que la gente aceptara esto políticamente?
+ 288.96- 291.17 todo se resume a un gran acuerdo ciudadano.
+ 291.70- 294.55 El gobierno prometió que el nuevo sistema sería financieramente neutral.
+ 295.08- 295.47 Funcion
+ 295.91- 297.15 Los ingresos netos van
+ 297.48- 301.40 Pero a cambio, los ciudadanos reciben descuentos altísimos en los impuestos por registrar
+ 301.87- 302.50 básicamente
+ 302.64- 304.71 Pasaron de cobrarte carísimo solo por tener un
+ 305.00- 307.10 a cobrarte por usarlo en las zonas más
+ 308.18- 308.53 y claro
+ 308.72- 310.84 el sentimiento de la gente ha ido evolucionando
+ 311.00- 313.78 Imagínense que en 1974 el rechazo era
+ 313.94- 314.30 total.
+ 314.65- 316.60 ¿Había muchísimo miedo de arruinar el
+ 316.83- 316.88 
+ 317.08- 324.17 Pero ya para 1998, con una tecnología mucho más fluida y esas compensaciones en los impuestos que mencionamos, la gente lo aceptó de forma muy pragmática.
+ 324.30- 328.95 Aunque hay que decir que hace poco, con la transicional RP2.0, hubo cierta fricción.
+ 329.15- 329.29 
+ 329.46- 335.51 Muchas personas se quejaron de que los nuevos aparatos para los autos eran demasiado voluminosos, lo que obligó al gobierno a ajustar sus estrategias
+ 336.33- 336.60 ¡
+ 336.93- 340.03 El caso de Singapur demuestra que cobrar por el uso del espacio ur
+ 340.22- 344.17 Si se hace con tecnología dinámica y se reinvierte estructuralmente, realmente funciona.
+ 344.75- 345.03 Pero
+ 345.27- 346.06 La gran pregunta es
+ 346.65- 348.16 es el precio el único camino.
+ 348.96- 349.35 Por ejemplo
+ 349.48- 352.88 Si lo comparamos con medidas como el pico y placa solidario en Bogotá,
+ 353.02- 353.99 Vemos diferencias enorm
+ 354.48- 357.98 Allá se paga una tarifa temporal para asaltarse la restricción por número de pl
+ 358.18- 360.05 y el objetivo es más bien el recaudo general.
+ 360.68- 363.17 En cambio, Singapura ajusta sus precios minuto a
+ 363.29- 365.43 con el único fin físico de mantener la vía des
+ 366.04- 367.16 son contextos distintos.
+ 367.31- 368.19 filosofías distintas
+ 368.69- 369.80 todo un tema para reflexion
+ 370.45- 372.41 hacia donde creen que va el futuro de nuestras ciud
+ 372.90- 374.77 Muchísimas gracias por acompañarnos en esta explicación
