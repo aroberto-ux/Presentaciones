@@ -2,9 +2,9 @@
 // También guarda el audio elegido durante la sesión (no se sube a la base: solo sirve para
 // ensayar la sincronía y para incluirlo al exportar el video).
 
-import { h, aviso } from './ui.js?v=2026.11.29-b';
-import { pintarDiapositiva, expDe } from './slides.js?v=2026.11.29-b';
-import { motorAnimacion, formatoTiempo } from './stopmotion-nucleo.js?v=2026.11.29-b';
+import { h, aviso } from './ui.js?v=2026.11.29-f';
+import { pintarDiapositiva, expDe } from './slides.js?v=2026.11.29-f';
+import { motorAnimacion, formatoTiempo } from './stopmotion-nucleo.js?v=2026.11.29-f';
 
 // ── Audio de la sesión ──────────────────────────────────────────────────
 
@@ -103,7 +103,7 @@ export function abrirVisor(o) {
     if (motor) motor.destruir();
     const cuadros = pintarCuadros(escenario, slides);
     motor = motorAnimacion({
-      cuadros, exps: slides.map((s) => expDe(s, anim)), fps: anim.fps, bucle: anim.bucle, vib: anim.vib, audio,
+      cuadros, exps: slides.map((s) => expDe(s, anim)), fps: anim.fps, bucle: anim.bucle, vib: anim.vib, labios: anim.labios || '', audio,
       alTick: (i, t, total) => {
         rango.max = String(Math.max(0, total - 1));
         rango.value = String(t);

@@ -4,14 +4,15 @@
 // El editor le pasa una `api` con lo que necesita (leer diapositivas, crear, aplicar cambios…); este
 // módulo no toca la base de datos directamente.
 
-import { h, aviso, modal, confirmar, abrirMenu } from './ui.js?v=2026.11.29-b';
-import { pintarDiapositiva, leerCaja, ANCHO, ALTO, animDe, expDe, expSegura, FPS_VALIDOS, EXP_MAX } from './slides.js?v=2026.11.29-b';
+import { h, aviso, modal, confirmar, abrirMenu } from './ui.js?v=2026.11.29-f';
+import { pintarDiapositiva, leerCaja, ANCHO, ALTO, animDe, expDe, expSegura, FPS_VALIDOS, EXP_MAX } from './slides.js?v=2026.11.29-f';
 import {
   motorAnimacion, formatoTiempo, diferenciaCebolla, intermedios, transformarPiezas, unidadDe,
   piezasPersonaje, COLORES_PERSONAJE, nombreGrupoNuevo,
-} from './stopmotion-nucleo.js?v=2026.11.29-b';
-import { abrirVisor, pintarCuadros, audioSesion, elegirAudio, quitarAudio, alCambiarAudio } from './stopmotion-visor.js?v=2026.11.29-b';
-import { abrirExportarAnimacion, descargarFotogramaPNG, descargarHTMLAnimado } from './stopmotion-exportar.js?v=2026.11.29-b';
+} from './stopmotion-nucleo.js?v=2026.11.29-f';
+import { abrirVisor, pintarCuadros, audioSesion, elegirAudio, quitarAudio, alCambiarAudio } from './stopmotion-visor.js?v=2026.11.29-f';
+import { labiosDesdeAudio } from './stopmotion-nucleo.js?v=2026.11.29-f';
+import { abrirExportarAnimacion, descargarFotogramaPNG, descargarHTMLAnimado } from './stopmotion-exportar.js?v=2026.11.29-f';
 
 const CLAVE = 'pres.sm.v1';
 const VIB_UI = [[0, 'Sin vibración'], [1, 'Vibración suave'], [2, 'Vibración media'], [3, 'Vibración fuerte']];
@@ -66,6 +67,7 @@ export function crearStopMotion(api) {
     D.vib.addEventListener('change', () => guardarAnim({ vib: Number(D.vib.value) }));
     D.bucle = boton('🔁', 'Repetir en bucle al reproducir', () => guardarAnim({ bucle: !anim().bucle }));
     D.audio = boton('♪', 'Audio para ensayar la sincronía y exportar (no se guarda)', () => (audioSesion.url ? quitarAudio() : elegirAudio()));
+    D.bocas = boton('👄', 'Bocas según el audio: los personajes que hablan abren y cierran la boca con la voz', () => dialogoBocas());
 
     const barra = h('div', { class: 'sm-barra', role: 'toolbar', 'aria-label': 'Stop motion' },
       h('div', { class: 'sm-grupo' },
@@ -84,7 +86,7 @@ export function crearStopMotion(api) {
         D.expInput,
         boton('+', 'Un cuadro más', () => fijarExp(api.sid(), expDe(api.slideActual(), anim()) + 1)),
         D.expSeg),
-      h('div', { class: 'sm-grupo' }, D.cebolla, D.fps, D.vib, D.bucle, D.audio,
+      h('div', { class: 'sm-grupo' }, D.cebolla, D.fps, D.vib, D.bucle, D.audio, D.bocas,
         boton('⚙', 'Más ajustes de la animación', () => dialogoAjustes())),
       h('div', { class: 'sm-grupo' },
         boton('🧍 Personaje ▾', 'Insertar un personaje de papel recortado', (e) => menuPersonaje(e.currentTarget)),
@@ -297,7 +299,7 @@ export function crearStopMotion(api) {
     let audio = null;
     if (audioSesion.url) audio = new Audio(audioSesion.url);
     const motor = motorAnimacion({
-      cuadros, exps: slides.map((s) => expDe(s, a)), fps: a.fps, bucle: a.bucle, vib: a.vib, audio,
+      cuadros, exps: slides.map((s) => expDe(s, a)), fps: a.fps, bucle: a.bucle, vib: a.vib, labios: a.labios || '', audio,
       alTick: (i, t, total) => {
         D.contador.textContent = `▶ Fotograma ${i + 1} / ${slides.length} · ${formatoTiempo(t / a.fps)} / ${formatoTiempo(total / a.fps)}`;
         tira.forEach((x) => x.nodo.classList.remove('rep'));
@@ -370,6 +372,45 @@ export function crearStopMotion(api) {
     for (const s of api.slides()) if (s.exp !== v) api.guardarExp(s.id, v);
     pintarTodo();
     aviso(`Todos los fotogramas duran ahora ${v} cuadro${v === 1 ? '' : 's'}.`, 'ok');
+  }
+
+  /** Calcula la pista de labios desde el audio cargado (o lo pide) y la guarda en la animación. */
+  async function dialogoBocas() {
+    const a = anim();
+    const total = api.slides().reduce((t, s) => t + expDe(s, a), 0);
+    const desde = h('input', { type: 'number', min: 0, step: 0.1, value: '0', 'aria-label': 'Segundo del audio en que empieza esta animación' });
+    const nom = h('span', { class: 'sm-audio-nom' }, audioSesion.url ? audioSesion.nombre : 'sin audio');
+    const elegir = h('button', { type: 'button', class: 'btn' }, audioSesion.url ? 'Cambiar…' : 'Elegir audio…');
+    elegir.addEventListener('click', async () => { if (await elegirAudio()) { nom.textContent = audioSesion.nombre; elegir.textContent = 'Cambiar…'; } });
+    const estado = h('p', { class: 'sm-estado', role: 'status' }, a.labios ? `Esta animación ya tiene bocas sincronizadas (${formatoTiempo(a.labios.length / a.fps)}).` : 'Esta animación aún no tiene bocas sincronizadas.');
+    modal({
+      titulo: '👄 Bocas según el audio', ancho: 480,
+      cuerpo: [
+        h('p', {}, 'Los personajes con boca «que habla» la abren y cierran según la voz, cuadro por cuadro. Se guarda con la animación y sale igual en el video, el GIF y los PNG.'),
+        h('div', { class: 'fila', style: { alignItems: 'center' } }, h('span', { class: 'num' }, 'Audio'), nom, elegir),
+        h('label', { class: 'num' }, 'Esta animación empieza en el segundo… del audio (si el video va en varias partes)', desde),
+        estado],
+      acciones: [
+        ...(a.labios ? [{ texto: 'Quitar sincronía', fn: (c) => { const { labios, ...resto } = anim(); api.guardarAnim(resto); pintarTodo(); aviso('Bocas sin sincronía (aleteo genérico).', 'ok'); c(null); } }] : []),
+        { texto: 'Cerrar', fn: (c) => c(null) },
+        { texto: 'Sincronizar', primario: true, fn: async (c) => {
+          if (!audioSesion.archivo) { estado.textContent = 'Primero elige el audio de la voz.'; return; }
+          estado.textContent = 'Leyendo el audio…';
+          try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const buf = await ctx.decodeAudioData(await audioSesion.archivo.arrayBuffer());
+            ctx.close().catch(() => {});
+            const mono = new Float32Array(buf.length);
+            for (let ch = 0; ch < buf.numberOfChannels; ch++) { const d = buf.getChannelData(ch); for (let k = 0; k < d.length; k++) mono[k] += d[k] / buf.numberOfChannels; }
+            const labios = labiosDesdeAudio(mono, buf.sampleRate, a.fps, Math.max(0, Number(desde.value) || 0), total);
+            guardarAnim({ labios });
+            const hablando = labios.replace(/0/g, '').length;
+            aviso(`Bocas sincronizadas: ${formatoTiempo(total / a.fps)} · voz en ${Math.round((100 * hablando) / total)} % de los cuadros.`, 'ok', 5000);
+            c(null);
+          } catch (e) { console.error(e); estado.textContent = 'No se pudo leer ese audio.'; }
+        } },
+      ],
+    });
   }
 
   function guardarAnim(parche) {
@@ -622,7 +663,8 @@ export function crearStopMotion(api) {
 
   function menuExportar(ancla) {
     abrirMenu(ancla, [
-      { texto: 'Video (MP4 o WebM)…', icono: '🎬', fn: () => abrirExportarAnimacion({ pres: api.pres(), slides: api.slides(), anim: anim(), formato: 'video' }) },
+      { texto: 'Video MP4 (para CapCut) o WebM…', icono: '🎬', fn: () => abrirExportarAnimacion({ pres: api.pres(), slides: api.slides(), anim: anim(), formato: 'video' }) },
+      { texto: 'Fotogramas PNG (ZIP)…', icono: '🗂', fn: () => abrirExportarAnimacion({ pres: api.pres(), slides: api.slides(), anim: anim(), formato: 'png' }) },
       { texto: 'GIF animado…', icono: '🖼', fn: () => abrirExportarAnimacion({ pres: api.pres(), slides: api.slides(), anim: anim(), formato: 'gif' }) },
       { texto: 'Página HTML animada (sin conexión)', icono: '⇩', fn: () => descargarHTMLAnimado(api.pres(), api.slides(), anim()) },
       { texto: 'Este fotograma como PNG', icono: '📷', fn: () => descargarFotogramaPNG(api.pres(), api.slideActual(), indiceActual()) },

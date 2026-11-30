@@ -4,9 +4,9 @@
 //   { orden, bg: 'css del fondo', notas: '', el: { <id>: { z: 1, h: '<div …>…</div>' } } }
 // Cada elemento es un trozo de HTML con posición absoluta sobre un lienzo de 1280×720.
 
-import { nodoDesdeHTML, limpiarRaiz, declaracionSegura, limpiarEstilo, dividirDecls, analizarCss, cssATexto, cssBonito, limpiarCss, nsDeCss } from './sanitize.js?v=2026.11.29-b';
-import { pintarFormula } from './formula.js?v=2026.11.29-b';
-import { pintarCodigo, textoDeCodigo } from './resaltar.js?v=2026.11.29-b';
+import { nodoDesdeHTML, limpiarRaiz, declaracionSegura, limpiarEstilo, dividirDecls, analizarCss, cssATexto, cssBonito, limpiarCss, nsDeCss } from './sanitize.js?v=2026.11.29-f';
+import { pintarFormula } from './formula.js?v=2026.11.29-f';
+import { pintarCodigo, textoDeCodigo } from './resaltar.js?v=2026.11.29-f';
 
 export const ANCHO = 1280;
 export const ALTO = 720;
@@ -676,7 +676,10 @@ export function animSegura(a) {
   const fps = FPS_VALIDOS.includes(Number(a.fps)) ? Number(a.fps) : ANIM_DEF.fps;
   const exp = expSegura(a.exp) || ANIM_DEF.exp;
   const vib = [0, 1, 2, 3].includes(Number(a.vib)) ? Number(a.vib) : 0;
-  return { fps, exp, bucle: a.bucle !== false, vib };
+  const out = { fps, exp, bucle: a.bucle !== false, vib };
+  // Pista de labios: un dígito por cuadro (0 boca cerrada, 1 entreabierta, 2 abierta), calculada del audio
+  if (typeof a.labios === 'string' && /^[012]{1,40000}$/.test(a.labios)) out.labios = a.labios;
+  return out;
 }
 
 /** Ajustes vigentes de una presentación (con los valores por defecto si no tiene). */

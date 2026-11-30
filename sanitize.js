@@ -132,6 +132,8 @@ function limpiarAtributos(el, esRaiz, esSvg) {
     if (n.startsWith('on')) ok = false;
     else if (esRaiz && n === 'data-t') ok = TIPOS.has(v);
     else if (esRaiz && n === 'data-eid') ok = /^e[a-z0-9]{3,24}$/.test(v);
+    // Stop motion: variante de boca que se muestra según la pista de labios (0 cerrada, 1 entreabierta, 2 abierta)
+    else if (esRaiz && n === 'data-boca') ok = /^[012]$/.test(v);
     // Fórmulas: el código LaTeX es un dato (KaTeX lo dibuja con trust:false); no se interpreta como HTML.
     else if (esRaiz && n === 'data-tex') ok = el.getAttribute('data-t') === 'formula' && v.length <= 2000;
     else if (esRaiz && n === 'data-d') ok = el.getAttribute('data-t') === 'formula' && v === '1';

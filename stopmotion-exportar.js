@@ -4,12 +4,13 @@
 // Cada fotograma se dibuja tal como se ve en el editor: su HTML se mete en un SVG (foreignObject)
 // con los estilos y las fuentes incrustadas, y el navegador lo pinta en un lienzo.
 
-import { h, aviso, modal, confirmar, descargar, nombreArchivo } from './ui.js?v=2026.11.29-b';
-import { pintarDiapositiva, expDe } from './slides.js?v=2026.11.29-b';
-import { motorAnimacion, azar01, componentesDe, formatoTiempo } from './stopmotion-nucleo.js?v=2026.11.29-b';
-import { audioSesion, elegirAudio, quitarAudio, alCambiarAudio } from './stopmotion-visor.js?v=2026.11.29-b';
-import { cssDiapositiva, cssKatex, hayFormulas } from './exportar.js?v=2026.11.29-b';
-import { crearGif } from './gif.js?v=2026.11.29-b';
+import { h, aviso, modal, confirmar, descargar, nombreArchivo } from './ui.js?v=2026.11.29-f';
+import { pintarDiapositiva, expDe } from './slides.js?v=2026.11.29-f';
+import { motorAnimacion, azar01, componentesDe, formatoTiempo } from './stopmotion-nucleo.js?v=2026.11.29-f';
+import { audioSesion, elegirAudio, quitarAudio, alCambiarAudio } from './stopmotion-visor.js?v=2026.11.29-f';
+import { cssDiapositiva, cssKatex, hayFormulas } from './exportar.js?v=2026.11.29-f';
+import { crearGif } from './gif.js?v=2026.11.29-f';
+import { crearZip } from './zip.js?v=2026.11.29-f';
 
 // ═════════════════════════════════════════════════════════════════════════
 //  Recursos: fuentes e imágenes incrustadas
@@ -91,12 +92,12 @@ async function prepararDibujo(slides, anim, { vib = anim.vib } = {}) {
   const cuadros = slides.map((s) => { const d = h('div', { class: 'diap' }); pintarDiapositiva(d, s); vivo.append(d); return d; });
   const fallidas = await incrustarImagenes(vivo);
   if (document.fonts && document.fonts.ready) await document.fonts.ready;
-  const motor = motorAnimacion({ cuadros, exps: slides.map((s) => expDe(s, anim)), fps: anim.fps, bucle: false, vib });
+  const motor = motorAnimacion({ cuadros, exps: slides.map((s) => expDe(s, anim)), fps: anim.fps, bucle: false, vib, labios: anim.labios || '' });
   const ser = new XMLSerializer();
 
-  /** Dibuja el fotograma i (variante de vibración v) en el contexto, al tamaño W×H. */
-  async function dibujar(ctx, i, v, W, H) {
-    motor.mostrar(i, v);
+  /** Dibuja el fotograma i (variante de vibración v, nivel de boca b) en el contexto, al tamaño W×H. */
+  async function dibujar(ctx, i, v, W, H, b = '0') {
+    motor.mostrar(i, v, b);
     const envoltura = document.createElement('div');
     const st = document.createElement('style');
     st.textContent = css;
@@ -130,14 +131,20 @@ function aBlob(canvas, tipo, calidad) {
   });
 }
 
-/** Línea de tiempo: un elemento por cuadro con el fotograma y su variante de vibración. */
+/** Nivel de boca del cuadro T (pista de labios o aleteo genérico), igual que el motor. */
+function nivelBoca(anim, T) {
+  if (anim.labios) return anim.labios.charAt(T) || '0';
+  return String([2, 1, 0, 1][Math.floor(T / 2) % 4]);
+}
+
+/** Línea de tiempo: un elemento por cuadro con el fotograma, su variante de vibración y el nivel de boca. */
 function lineaDeTiempo(slides, anim, minimoTicks = 0) {
   const exps = slides.map((s) => expDe(s, anim));
   const ticks = [];
   let T = 0;
   do {
     for (let i = 0; i < slides.length; i++) {
-      for (let k = 0; k < exps[i]; k++, T++) ticks.push({ i, v: anim.vib ? Math.floor(T / 2) % 3 : 0 });
+      for (let k = 0; k < exps[i]; k++, T++) ticks.push({ i, v: anim.vib ? Math.floor(T / 2) % 3 : 0, b: nivelBoca(anim, T) });
     }
   } while (ticks.length < minimoTicks && slides.length);
   return ticks;
@@ -179,7 +186,7 @@ export async function descargarHTMLAnimado(pres, slides, anim) {
     let css = await cssDiapositiva();
     if (hayFormulas(slides)) css += '\n' + (await cssKatex());
     const cuadros = slides.map((s) => { const d = document.createElement('div'); d.className = 'diap'; pintarDiapositiva(d, s); return d.outerHTML; }).join('\n');
-    const datos = JSON.stringify({ fps: anim.fps, bucle: anim.bucle, vib: anim.vib, exps: slides.map((s) => expDe(s, anim)) }).replace(/</g, '\\u003c');
+    const datos = JSON.stringify({ fps: anim.fps, bucle: anim.bucle, vib: anim.vib, labios: anim.labios || '', exps: slides.map((s) => expDe(s, anim)) }).replace(/</g, '\\u003c');
     const motor = [azar01, componentesDe, motorAnimacion].map((f) => f.toString()).join('\n');
     const html = `<!doctype html>
 <html lang="es"><head><meta charset="utf-8">
@@ -210,7 +217,7 @@ ${motor}
   var cuadros=[].slice.call(document.querySelectorAll('#esc>.diap'));
   var esc=document.getElementById('esc'),pp=document.getElementById('pp'),r=document.getElementById('r'),t=document.getElementById('t'),bu=document.getElementById('bu');
   function fmt(s){var m=Math.floor(s/60),x=s-m*60;return m+':'+(x<10?'0':'')+x.toFixed(2)}
-  var m=motorAnimacion({cuadros:cuadros,exps:A.exps,fps:A.fps,bucle:A.bucle,vib:A.vib,
+  var m=motorAnimacion({cuadros:cuadros,exps:A.exps,fps:A.fps,bucle:A.bucle,vib:A.vib,labios:A.labios,
     alTick:function(i,k,total){r.max=total-1;r.value=k;t.textContent=(i+1)+'/'+cuadros.length+' · '+fmt(k/A.fps)+' / '+fmt(total/A.fps)},
     alTerminar:function(){pp.textContent='▶'}});
   function boton(){pp.textContent=m.jugando?'⏸':'▶';bu.style.opacity=A.bucle?1:.45}
@@ -334,14 +341,14 @@ async function grabarVideo({ slides, anim, W, H, preferido, audio, repetirAudio,
   const d = await prepararDibujo(slides, anim);
   const imagenes = new Map();
   try {
-    const claves = [...new Set(ticks.map((t) => `${t.i}:${t.v}`))];
+    const claves = [...new Set(ticks.map((t) => `${t.i}:${t.v}:${t.b}`))];
     const c = lienzo(W, H), ctx = c.getContext('2d');
-    await d.dibujar(ctx, ticks[0].i, ticks[0].v, W, H); // calienta las fuentes
+    await d.dibujar(ctx, ticks[0].i, ticks[0].v, W, H, ticks[0].b); // calienta las fuentes
     for (let k = 0; k < claves.length; k++) {
       if (cancelado()) throw new Error('cancelado');
-      const [i, v] = claves[k].split(':').map(Number);
+      const [i, v, b] = claves[k].split(':').map(Number);
       progreso(0.45 * (k / claves.length), `Dibujando fotogramas ${k + 1} de ${claves.length}…`);
-      await d.dibujar(ctx, i, v, W, H);
+      await d.dibujar(ctx, i, v, W, H, b);
       imagenes.set(claves[k], await aBlob(c, 'image/webp', 0.97).catch(() => aBlob(c, 'image/png')));
     }
   } finally { d.destruir(); }
@@ -381,11 +388,11 @@ async function grabarVideo({ slides, anim, W, H, preferido, audio, repetirAudio,
   let claveAnt = null;
   for (let k = 0; k < ticks.length; k++) {
     if (cancelado()) break;
-    const clave = `${ticks[k].i}:${ticks[k].v}`;
+    const clave = `${ticks[k].i}:${ticks[k].v}:${ticks[k].b}`;
     if (clave !== claveAnt) { ctx.drawImage(await decodificar(clave), 0, 0, W, H); claveAnt = clave; }
     if (pista.requestFrame) pista.requestFrame();
     // adelanta la decodificación del siguiente fotograma distinto
-    for (let j = k + 1; j < Math.min(ticks.length, k + 30); j++) { const cj = `${ticks[j].i}:${ticks[j].v}`; if (cj !== clave) { decodificar(cj); break; } }
+    for (let j = k + 1; j < Math.min(ticks.length, k + 30); j++) { const cj = `${ticks[j].i}:${ticks[j].v}:${ticks[j].b}`; if (cj !== clave) { decodificar(cj); break; } }
     if (k % 3 === 0) progreso(0.45 + 0.55 * (k / ticks.length), `Grabando ${formatoTiempo((k * tickMs) / 1000)} de ${formatoTiempo((ticks.length * tickMs) / 1000)}… (mantén esta pestaña visible)`);
     await esperarHasta(t0 + (k + 1) * tickMs);
   }
@@ -411,17 +418,17 @@ async function crearGifAnimado({ slides, anim, W, H, progreso, cancelado }) {
   const tramos = [];
   for (const t of ticks) {
     const ult = tramos[tramos.length - 1];
-    if (ult && ult.i === t.i && ult.v === t.v) ult.n++; else tramos.push({ i: t.i, v: t.v, n: 1 });
+    if (ult && ult.i === t.i && ult.v === t.v && ult.b === t.b) ult.n++; else tramos.push({ i: t.i, v: t.v, b: t.b, n: 1 });
   }
   const d = await prepararDibujo(slides, anim);
   try {
     const c = lienzo(W, H), ctx = c.getContext('2d', { willReadFrequently: true });
     const gif = crearGif(W, H, { bucle: anim.bucle });
-    await d.dibujar(ctx, tramos[0].i, tramos[0].v, W, H);
+    await d.dibujar(ctx, tramos[0].i, tramos[0].v, W, H, tramos[0].b);
     for (let k = 0; k < tramos.length; k++) {
       if (cancelado()) throw new Error('cancelado');
       progreso(k / tramos.length, `Fotograma ${k + 1} de ${tramos.length}…`);
-      await d.dibujar(ctx, tramos[k].i, tramos[k].v, W, H);
+      await d.dibujar(ctx, tramos[k].i, tramos[k].v, W, H, tramos[k].b);
       let img;
       try { img = ctx.getImageData(0, 0, W, H); } catch { throw new Error('Tu navegador no permite leer los fotogramas dibujados (prueba con Chrome, Edge o Firefox).'); }
       gif.agregar(img, (tramos[k].n * 1000) / anim.fps);
@@ -429,6 +436,123 @@ async function crearGifAnimado({ slides, anim, W, H, progreso, cancelado }) {
     }
     if (d.fallidas) aviso(`${d.fallidas} imagen(es) no se pudieron incluir (el sitio no lo permite).`, 'error', 6000);
     return gif.terminar();
+  } finally { d.destruir(); }
+}
+
+// ═════════════════════════════════════════════════════════════════════════
+//  MP4 cuadro a cuadro (WebCodecs): sin grabar en tiempo real, sin saltos
+// ═════════════════════════════════════════════════════════════════════════
+
+export const puedeMP4Exacto = () => typeof window.VideoEncoder === 'function' && typeof window.VideoFrame === 'function';
+
+async function codecH264(W, H, fps, bitrate) {
+  // High 4.0 → Main 4.0 → Baseline 3.1/4.0: el primero que el navegador sepa codificar a ese tamaño
+  for (const codec of ['avc1.640028', 'avc1.4d0028', 'avc1.42001f', 'avc1.420028']) {
+    const cfg = { codec, width: W, height: H, bitrate, framerate: fps, avc: { format: 'avc' } };
+    try {
+      const r = await VideoEncoder.isConfigSupported(cfg);
+      if (r && r.supported) return cfg;
+    } catch { /* probar el siguiente */ }
+  }
+  return null;
+}
+
+async function crearMP4Exacto({ slides, anim, W, H, progreso, cancelado }) {
+  if (!puedeMP4Exacto()) throw new Error('Este navegador no puede codificar video cuadro a cuadro. Usa Chrome o Edge actualizados, o el MP4 en tiempo real.');
+  const fps = anim.fps;
+  const cfg = await codecH264(W, H, fps, Math.round(Math.min(12e6, W * H * fps * 0.3)));
+  if (!cfg) throw new Error('Este navegador no puede codificar H.264 a ese tamaño. Prueba un tamaño menor o el MP4 en tiempo real.');
+  const { Muxer, ArrayBufferTarget } = await import('./vendor/mp4-muxer/mp4-muxer.mjs');
+  const muxer = new Muxer({ target: new ArrayBufferTarget(), video: { codec: 'avc', width: W, height: H, frameRate: fps }, fastStart: 'in-memory' });
+  let falla = null;
+  const enc = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: (e) => { falla = e; } });
+  enc.configure(cfg);
+  const ticks = lineaDeTiempo(slides, anim);
+  const d = await prepararDibujo(slides, anim);
+  const durUs = 1e6 / fps;
+  try {
+    const c = lienzo(W, H), ctx = c.getContext('2d');
+    await d.dibujar(ctx, ticks[0].i, ticks[0].v, W, H, ticks[0].b); // calienta las fuentes
+    let previo = '';
+    for (let k = 0; k < ticks.length; k++) {
+      if (cancelado()) throw new Error('cancelado');
+      if (falla) throw falla;
+      const clave = `${ticks[k].i}:${ticks[k].v}:${ticks[k].b}`;
+      if (clave !== previo) { await d.dibujar(ctx, ticks[k].i, ticks[k].v, W, H, ticks[k].b); previo = clave; }
+      const cuadro = new VideoFrame(c, { timestamp: Math.round(k * durUs), duration: Math.round(durUs) });
+      enc.encode(cuadro, { keyFrame: k % (fps * 2) === 0 });
+      cuadro.close();
+      while (enc.encodeQueueSize > 8) await new Promise((r) => setTimeout(r, 5));
+      if (k % 6 === 0) progreso(k / ticks.length, `Cuadro ${k + 1} de ${ticks.length} (${formatoTiempo(k / fps)} de ${formatoTiempo(ticks.length / fps)})…`);
+    }
+    await enc.flush();
+    if (falla) throw falla;
+    muxer.finalize();
+    if (d.fallidas) aviso(`${d.fallidas} imagen(es) no se pudieron incluir (el sitio no lo permite).`, 'error', 6000);
+    return new Blob([muxer.target.buffer], { type: 'video/mp4' });
+  } finally {
+    d.destruir();
+    if (enc.state !== 'closed') enc.close();
+  }
+}
+
+// ═════════════════════════════════════════════════════════════════════════
+//  Fotogramas PNG (ZIP): secuencia numerada para editores de video
+// ═════════════════════════════════════════════════════════════════════════
+
+async function crearZipFotogramas({ slides, anim, W, H, modo, progreso, cancelado, nombre }) {
+  const ticks = lineaDeTiempo(slides, anim);
+  const zip = crearZip();
+  const d = await prepararDibujo(slides, anim, modo === 'unicos' ? { vib: 0 } : {});
+  const ancho = Math.max(4, String(ticks.length).length);
+  try {
+    const c = lienzo(W, H), ctx = c.getContext('2d');
+    await d.dibujar(ctx, ticks[0].i, ticks[0].v, W, H, ticks[0].b);
+    if (modo === 'unicos') {
+      // un PNG por fotograma + tabla de duraciones (para quien quiera armar la línea de tiempo a mano)
+      const filas = ['archivo,fotograma,inicio_s,duracion_s,cuadros'];
+      let t = 0;
+      for (let i = 0; i < slides.length; i++) {
+        if (cancelado()) throw new Error('cancelado');
+        progreso(i / slides.length, `Fotograma ${i + 1} de ${slides.length}…`);
+        await d.dibujar(ctx, i, 0, W, H);
+        const arch = `${nombre}_${String(i + 1).padStart(4, '0')}.png`;
+        await zip.agregar(`fotogramas/${arch}`, await aBlob(c, 'image/png'));
+        const n = expDe(slides[i], anim);
+        filas.push(`${arch},${i + 1},${(t / anim.fps).toFixed(3)},${(n / anim.fps).toFixed(3)},${n}`);
+        t += n;
+      }
+      await zip.agregar('duraciones.csv', filas.join('\n') + '\n');
+    } else {
+      // secuencia completa: un PNG por cuadro de 1/fps s; los cuadros repetidos comparten imagen
+      const hechas = new Map();
+      for (let k = 0; k < ticks.length; k++) {
+        if (cancelado()) throw new Error('cancelado');
+        const clave = `${ticks[k].i}:${ticks[k].v}:${ticks[k].b}`;
+        let png = hechas.get(clave);
+        if (!png) {
+          await d.dibujar(ctx, ticks[k].i, ticks[k].v, W, H, ticks[k].b);
+          png = await aBlob(c, 'image/png');
+          hechas.set(clave, png);
+        }
+        await zip.agregar(`secuencia/${nombre}_${String(k).padStart(ancho, '0')}.png`, png);
+        if (k % 6 === 0) progreso(k / ticks.length, `Cuadro ${k + 1} de ${ticks.length}…`);
+      }
+    }
+    await zip.agregar('LEEME.txt', [
+      `${nombre} · ${slides.length} fotogramas · ${ticks.length} cuadros a ${anim.fps} fps · ${formatoTiempo(ticks.length / anim.fps)}`,
+      '',
+      modo === 'unicos'
+        ? 'Carpeta "fotogramas": un PNG por fotograma. "duraciones.csv" dice cuánto dura cada uno en pantalla.'
+        : `Carpeta "secuencia": un PNG por cada cuadro de 1/${anim.fps} s, numerados desde 0. Impórtala como secuencia de imágenes a ${anim.fps} fps.`,
+      '',
+      'DaVinci Resolve: arrastra la carpeta al Media Pool (detecta la secuencia sola); pon la velocidad del clip en ' + anim.fps + ' fps.',
+      'Premiere Pro: Archivo › Importar, elige la primera imagen y marca "Secuencia de imágenes".',
+      'After Effects: Archivo › Importar › Archivo, primera imagen, marca "Secuencia PNG" y ajusta a ' + anim.fps + ' fps.',
+      'CapCut no importa secuencias de imágenes como un solo clip: para CapCut usa el "MP4 cuadro a cuadro".',
+    ].join('\n') + '\n');
+    if (d.fallidas) aviso(`${d.fallidas} imagen(es) no se pudieron incluir (el sitio no lo permite).`, 'error', 6000);
+    return zip.terminar();
   } finally { d.destruir(); }
 }
 
@@ -443,10 +567,13 @@ export function abrirExportarAnimacion({ pres, slides, anim, formato = 'video' }
   if (!slides || !slides.length) { aviso('No hay fotogramas.'); return; }
   const total = slides.reduce((t, s) => t + expDe(s, anim), 0);
   const fmt = h('select', { 'aria-label': 'Formato' },
-    h('option', { value: 'mp4', disabled: !puedeMP4() }, `Video MP4${puedeMP4() ? '' : ' (este navegador no puede)'}`),
-    h('option', { value: 'webm', disabled: !puedeVideo() }, `Video WebM${puedeVideo() ? '' : ' (este navegador no puede)'}`),
+    h('option', { value: 'mp4x', disabled: !puedeMP4Exacto() }, `MP4 cuadro a cuadro · para CapCut${puedeMP4Exacto() ? '' : ' (usa Chrome o Edge)'}`),
+    h('option', { value: 'mp4', disabled: !puedeMP4() }, `MP4 en tiempo real (con audio)${puedeMP4() ? '' : ' (este navegador no puede)'}`),
+    h('option', { value: 'webm', disabled: !puedeVideo() }, `WebM en tiempo real (con audio)${puedeVideo() ? '' : ' (este navegador no puede)'}`),
+    h('option', { value: 'png' }, 'Fotogramas PNG en ZIP (secuencia)'),
+    h('option', { value: 'pngu' }, 'Fotogramas PNG en ZIP (uno por fotograma + duraciones)'),
     h('option', { value: 'gif' }, 'GIF animado'));
-  fmt.value = formato === 'gif' ? 'gif' : puedeMP4() ? 'mp4' : puedeVideo() ? 'webm' : 'gif';
+  fmt.value = formato === 'gif' ? 'gif' : formato === 'png' ? 'png' : puedeMP4Exacto() ? 'mp4x' : puedeMP4() ? 'mp4' : puedeVideo() ? 'webm' : 'gif';
   const tam = h('select', { 'aria-label': 'Tamaño' });
   const audioNom = h('span', { class: 'sm-audio-nom' });
   const btnAudio = h('button', { type: 'button', class: 'btn' });
@@ -465,12 +592,15 @@ export function abrirExportarAnimacion({ pres, slides, anim, formato = 'video' }
     const previo = tam.value;
     tam.replaceChildren(...lista.map(([w, hh, t]) => h('option', { value: `${w}x${hh}` }, t)));
     tam.value = lista.some(([w, hh]) => `${w}x${hh}` === previo) ? previo : gif ? '640x360' : '1280x720';
-    filaAudio.hidden = gif;
+    filaAudio.hidden = !['mp4', 'webm'].includes(fmt.value);
     audioNom.textContent = audioSesion.url ? `${audioSesion.nombre}${audioSesion.duracion ? ` (${formatoTiempo(audioSesion.duracion)})` : ''}` : 'sin audio';
     btnAudio.textContent = audioSesion.url ? 'Quitar' : 'Elegir archivo…';
-    nota.textContent = gif
-      ? 'El GIF se arma fotograma por fotograma; tarda unos segundos. Los GIF tienen como máximo 256 colores por cuadro (ideal para colores planos).'
-      : 'El video se graba en tiempo real: tarda lo mismo que dura la animación. Mantén esta pestaña visible mientras tanto. MP4 se abre en casi todo (WhatsApp, PowerPoint, YouTube); WebM en navegadores.';
+    nota.textContent = {
+      gif: 'El GIF se arma fotograma por fotograma; tarda unos segundos. Los GIF tienen como máximo 256 colores por cuadro (ideal para colores planos).',
+      mp4x: `Se codifica cuadro por cuadro a ${anim.fps} fps exactos: no se salta cuadros aunque el computador vaya lento y no hace falta mirar la pestaña. Sin audio: el audio se agrega en CapCut. Es lo que conviene llevar a CapCut, DaVinci o Premiere.`,
+      png: `Un PNG por cada cuadro de 1/${anim.fps} s, numerados, para importar como secuencia en DaVinci Resolve, Premiere o After Effects. Incluye un LEEME con los pasos. CapCut no importa secuencias: para CapCut usa el MP4 cuadro a cuadro.`,
+      pngu: 'Un PNG por fotograma (sin repeticiones) y un archivo duraciones.csv con el tiempo de cada uno. Útil para revisar o retocar fotogramas sueltos.',
+    }[fmt.value] || 'El video se graba en tiempo real: tarda lo mismo que dura la animación. Mantén esta pestaña visible mientras tanto. Úsalo si quieres el audio ya incluido.';
   }
   fmt.addEventListener('change', pintar);
   btnAudio.addEventListener('click', () => (audioSesion.url ? quitarAudio() : elegirAudio()));
@@ -495,11 +625,19 @@ export function abrirExportarAnimacion({ pres, slides, anim, formato = 'video' }
         const nombre = nombreArchivo(pres && pres.titulo);
         // el contexto de audio se crea aquí, con el clic, para que el navegador lo deje sonar
         let contextoAudio = null;
-        if (fmt.value !== 'gif' && audioSesion.archivo) { try { contextoAudio = new (window.AudioContext || window.webkitAudioContext)(); } catch { contextoAudio = null; } }
+        if (['mp4', 'webm'].includes(fmt.value) && audioSesion.archivo) { try { contextoAudio = new (window.AudioContext || window.webkitAudioContext)(); } catch { contextoAudio = null; } }
         const botones = m.caja.querySelectorAll('.modal-acciones .btn');
         botones[botones.length - 1].disabled = true;
         try {
-          if (fmt.value === 'gif') {
+          if (fmt.value === 'mp4x') {
+            const blob = await crearMP4Exacto({ slides, anim, W, H, progreso, cancelado: () => cancelar });
+            descargarBlob(`${nombre}.mp4`, blob);
+            progreso(1, `MP4 listo: ${(blob.size / 1048576).toFixed(1)} MB · ${anim.fps} fps exactos.`);
+          } else if (fmt.value === 'png' || fmt.value === 'pngu') {
+            const blob = await crearZipFotogramas({ slides, anim, W, H, modo: fmt.value === 'pngu' ? 'unicos' : 'secuencia', progreso, cancelado: () => cancelar, nombre });
+            descargarBlob(`${nombre}-fotogramas.zip`, blob);
+            progreso(1, `ZIP listo: ${(blob.size / 1048576).toFixed(1)} MB.`);
+          } else if (fmt.value === 'gif') {
             const blob = await crearGifAnimado({ slides, anim, W, H, progreso, cancelado: () => cancelar });
             descargarBlob(`${nombre}.gif`, blob);
             progreso(1, `GIF listo: ${(blob.size / 1048576).toFixed(1)} MB.`);

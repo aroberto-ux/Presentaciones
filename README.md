@@ -111,11 +111,37 @@ Si importas un JSON cuyas notas dicen «Fotograma…», el apartado se abre solo
 - **fps**, **🔁 bucle** y **vibración de recorte** (suave, media o fuerte): los personajes tiemblan un poco en cada cuadro, como si se hubieran colocado a mano. Las piezas grandes (cielo, suelo, colinas) no vibran.
 - **Reproducir** (`Espacio`) dentro del lienzo; al pausar quedas en ese fotograma para corregirlo. `,` y `.` cambian de fotograma; `Inicio`/`Fin` van al primero o al último. **⛶ Ver** la abre a pantalla completa.
 - **♪ Audio**: elige un archivo de música o narración para ensayar la sincronía y para meterlo en el video. No se sube a la base (solo vale en esa pestaña).
-- **🎬 Exportar ▾**: **video MP4** (o WebM si el navegador no graba MP4) en 1080p, 720p o 480p con el audio elegido (opción «repetir la animación hasta que termine el audio»); **GIF animado** (640×360 recomendado); **página HTML animada** que se reproduce sola sin conexión; y **PNG** del fotograma (1920×1080).
+- **🎬 Exportar ▾**:
+  - **MP4 cuadro a cuadro (para CapCut)**: se codifica fotograma por fotograma con WebCodecs a los fps exactos de la animación, sin grabar en tiempo real ni saltarse cuadros. Sin audio (se agrega en el editor). Chrome o Edge.
+  - **MP4 / WebM en tiempo real**: graba con el audio elegido (opción «repetir la animación hasta que termine el audio»).
+  - **Fotogramas PNG en ZIP**: *secuencia* (un PNG por cuadro, para importar como secuencia en DaVinci, Premiere o After Effects) o *uno por fotograma + `duraciones.csv`*.
+  - **GIF animado** (640×360 recomendado), **página HTML animada** sin conexión y **PNG** del fotograma actual (1920×1080).
+  - En 1080p, 720p o 480p.
+
+### Bocas sincronizadas con el audio (👄)
+
+Los personajes que hablan pueden traer tres bocas (`data-boca="0"` cerrada, `"1"` entreabierta, `"2"` abierta).
+El botón **👄** de la barra de stop motion lee el audio de la voz y guarda en la animación una pista de labios
+(`anim.labios`: un dígito 0/1/2 por cuadro, que sigue las sílabas: la boca se abre en cada pico de la voz y se cierra entre sílabas). Al reproducir y al exportar (video, GIF, PNG, HTML) se muestra en cada
+cuadro la boca que pide la pista. Si el video va en varias partes, indica en qué segundo del audio empieza cada parte.
+Sin pista, esas bocas aletean de forma genérica.
+
+### Llevar la animación a CapCut
+
+CapCut no importa secuencias de imágenes como un solo clip, así que usa **Exportar ▾ → Video MP4 → MP4 cuadro a cuadro**.
+Si la animación está en varias partes, exporta cada una, ponlas en orden en la línea de tiempo y luego agrega el audio.
   El video se graba en tiempo real: tarda lo mismo que la animación y la pestaña debe quedar visible. Las imágenes por dirección web solo se incluyen si su sitio lo permite.
 - **Enlace de solo lectura**: `#animacion/<id>` reproduce la animación a pantalla completa y se actualiza en vivo (está en «Compartir»).
 
 En el JSON, la presentación guarda `"anim": { "fps": 12, "exp": 2, "bucle": true, "vib": 0 }` y cada diapositiva puede llevar `"exp"` (cuadros que dura).
+
+## Herramientas para crear animaciones con IA
+
+La carpeta [`herramientas/`](herramientas/LEEME.md) tiene los motores y scripts con los que se hacen videos animados
+sincronizados con una narración (transcripción de la voz, golpes anclados al audio, bocas sincronizadas, partes JSON
+listas para importar, validación con el limpiador real, MP4 para CapCut) en tres estilos: recortes planos con
+personajes que hablan, collage de papel rasgado y ciudad isométrica 3D. La guía para que una IA los use está en
+[`herramientas/GUIA-IA.md`](herramientas/GUIA-IA.md); `CLAUDE.md` y `AGENTS.md` en la raíz apuntan a ella.
 
 ## Temas, guiones e IA
 
@@ -204,10 +230,11 @@ El botón **{ } JSON** (arriba, o **Exportar → Editar el JSON de la presentaci
 - `json-editor.js` (editor del JSON), `temas.js` (cambio de tema), `importar.js` (guiones Markdown/HTML), `prompt-ia.js` (prompt para IA), `resaltar.js` (colores del código).
 - `formula.js` (fórmulas LaTeX), `formato.js` (barra de formato de texto), `tabla.js` (operaciones de tablas), `vendor/katex/` (KaTeX 0.16, licencia MIT).
 - `stopmotion.js` (línea de tiempo, papel cebolla, grupos, reproducción en el lienzo), `stopmotion-nucleo.js` (motor de reproducción, vibración, intermedios, personaje y escena),
-  `stopmotion-visor.js` (pantalla completa y audio), `stopmotion-exportar.js` (video, GIF, PNG, HTML animado), `gif.js` (codificador GIF), `animacion.js` (enlace `#animacion/<id>`).
+  `stopmotion-visor.js` (pantalla completa y audio), `stopmotion-exportar.js` (video, GIF, PNG, ZIP de fotogramas, HTML animado), `gif.js` (codificador GIF), `zip.js` (empaquetador ZIP), `vendor/mp4-muxer/` (empaquetador MP4, licencia MIT), `animacion.js` (enlace `#animacion/<id>`).
 - `version.js` — número de versión (aparece al final de la lista y en los avisos de error).
 - `firebase-config.js` — **el único archivo que debes editar** para activar Firebase.
 - `firestore.rules` — reglas de seguridad.
+- `herramientas/` — motores y scripts de animación (Python + Chrome sin interfaz; la página no los usa); `CLAUDE.md` / `AGENTS.md` — contexto para asistentes de IA.
 
 ## Si algo se ve raro después de subir cambios
 

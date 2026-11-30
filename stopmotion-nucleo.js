@@ -6,8 +6,8 @@
 // Las funciones `azar01`, `componentesDe` y `motorAnimacion` no usan nada de fuera: se copian tal cual
 // (con .toString()) dentro del HTML animado que se exporta, para que se vea igual que en el editor.
 
-import { nodoDesdeHTML } from './sanitize.js?v=2026.11.29-b';
-import { htmlDeNodo, nuevoId, r1, idsOrdenados, expDe, ANCHO, ALTO, limpiarHtmlElemento } from './slides.js?v=2026.11.29-b';
+import { nodoDesdeHTML } from './sanitize.js?v=2026.11.29-f';
+import { htmlDeNodo, nuevoId, r1, idsOrdenados, expDe, ANCHO, ALTO, limpiarHtmlElemento } from './slides.js?v=2026.11.29-f';
 
 // ═════════════════════════════════════════════════════════════════════════
 //  Funciones autónomas (también van dentro del HTML exportado)
@@ -73,7 +73,7 @@ export function componentesDe(cajas, W, H) {
  * @param {Function} [o.alTerminar]   al llegar al final sin bucle
  */
 export function motorAnimacion(o) {
-  var cuadros = o.cuadros, exps = [], fps = 12, bucle = true, vib = 0;
+  var cuadros = o.cuadros, exps = [], fps = 12, bucle = true, vib = 0, labios = '';
   var inicio = [], total = 0, actual = -1, tick = 0, jugando = false, raf = 0, t0 = 0, tick0 = 0;
   var unidadesCache = [], variante = -1;
   var AMP = [0, 0.9, 2, 3.6], ROT = [0, 0.45, 1, 1.8];
@@ -84,6 +84,7 @@ export function motorAnimacion(o) {
     if (c.fps) fps = c.fps;
     if (c.bucle != null) bucle = !!c.bucle;
     if (c.vib != null) { vib = c.vib | 0; if (actual >= 0) vibrar(actual, true); }
+    if (c.labios != null) labios = typeof c.labios === 'string' ? c.labios : '';
     inicio = []; total = 0;
     for (var i = 0; i < cuadros.length; i++) { inicio.push(total); total += exps[i] || 1; }
   }
@@ -102,7 +103,9 @@ export function motorAnimacion(o) {
       var n = c[k];
       if (!n.getAttribute || n.getAttribute('data-t') === 'estilo') continue;
       hijos.push(n);
-      cajas.push({ x: n.offsetLeft, y: n.offsetTop, w: n.offsetWidth, h: n.offsetHeight, g: n.getAttribute('data-grupo') || '' });
+      // posición desde el estilo en línea: así también se mide bien una pieza oculta (p. ej. una boca que aún no se ve)
+      var st = n.style, px = function (v, alt) { var f = parseFloat(v); return isFinite(f) ? f : alt; };
+      cajas.push({ x: px(st.left, n.offsetLeft), y: px(st.top, n.offsetTop), w: px(st.width, n.offsetWidth), h: px(st.height, n.offsetHeight), g: n.getAttribute('data-grupo') || '' });
     }
     var comps = componentesDe(cajas, W, H), us = [];
     comps.forEach(function (cp) {
@@ -145,14 +148,22 @@ export function motorAnimacion(o) {
     });
   }
 
-  /** Muestra el fotograma i (y su vibración). v fija la variante de vibración (para exportar). */
-  function mostrar(i, v) {
+  /** Nivel de boca del cuadro t: de la pista de labios o, si no hay, un aleteo genérico. */
+  function nivelBoca(t) {
+    if (labios) return labios.charAt(t) || '0';
+    return String([2, 1, 0, 1][Math.floor(t / 2) % 4]);
+  }
+
+  /** Muestra el fotograma i (y su vibración). v fija la variante de vibración y b el nivel de boca (para exportar). */
+  function mostrar(i, v, b) {
     i = Math.max(0, Math.min(cuadros.length - 1, i));
     if (i !== actual) {
       if (actual >= 0 && cuadros[actual]) { cuadros[actual].style.display = 'none'; limpiar(actual); }
       cuadros[i].style.display = '';
       actual = i; variante = -1;
     }
+    var nb = b != null ? String(b) : nivelBoca(tick);
+    if (cuadros[i].getAttribute('data-nivel') !== nb) cuadros[i].setAttribute('data-nivel', nb);
     vibrar(i, v != null, v);
   }
 
@@ -516,4 +527,59 @@ export function diapositivaEscena() {
     if (limpio) el[nuevoId()] = { z: i + 1, h: limpio };
   });
   return { bg: '#d8f3dc', notas: 'Fotograma 1', el };
+}
+
+/**
+ * Pista de labios a partir de un audio: un dígito por cuadro (0 cerrada, 1 entreabierta, 2 abierta).
+ * Sigue las sílabas: la boca se abre en cada pico de la voz y se cierra en los valles entre sílabas.
+ * muestras: Float32Array mono; sr: frecuencia; desde: segundo del audio en que empieza la animación.
+ */
+export function labiosDesdeAudio(muestras, sr, fps, desde, cuadros) {
+  const PASO = 0.01, hop = Math.round(sr * PASO), n = Math.floor(muestras.length / hop);
+  // envolvente en dB cada 10 ms (ventana de 20 ms), suavizada con media de 3
+  const e = new Float64Array(n);
+  for (let k = 0; k < n; k++) {
+    let suma = 0, c = 0;
+    for (let j = k * hop; j < Math.min(muestras.length, k * hop + 2 * hop); j++) { suma += muestras[j] * muestras[j]; c++; }
+    e[k] = c ? 10 * Math.log10(suma / c + 1e-12) : -120;
+  }
+  const es = Float64Array.from(e);
+  for (let k = 1; k < n - 1; k++) es[k] = (e[k - 1] + e[k] + e[k + 1]) / 3;
+  const voz = Array.from(es).filter((v) => v > -60).sort((x, y) => x - y);
+  if (!voz.length) return '0'.repeat(cuadros);
+  const ref = voz[Math.floor(voz.length * 0.95)];
+  const piso = Math.max(ref - 30, -50), rango = Math.max(1, ref - piso);
+  const norm = (k) => (es[k] - piso) / rango;
+  const sonora = new Uint8Array(n), pico = new Uint8Array(n), valle = new Uint8Array(n);
+  for (let k = 0; k < n; k++) sonora[k] = norm(k) > 0.2 ? 1 : 0;
+  const maxEn = (a, b) => { let m = -Infinity; for (let j = Math.max(0, a); j < Math.min(n, b); j++) if (es[j] > m) m = es[j]; return m; };
+  const minEn = (a, b) => { let m = Infinity; for (let j = Math.max(0, a); j < Math.min(n, b); j++) if (es[j] < m) m = es[j]; return m; };
+  for (let k = 0; k < n; k++) {
+    // pico de sílaba: máximo en ±50 ms que sobresale ≥ 2,5 dB del valle más cercano (±80 ms)
+    if (sonora[k] && es[k] >= maxEn(k - 5, k + 6) && es[k] - minEn(k - 8, k + 9) >= 2.5) pico[k] = 1;
+    // valle entre sílabas: mínimo en ±40 ms que queda ≥ 3 dB bajo el pico vecino (±100 ms)
+    if (es[k] <= minEn(k - 4, k + 5) && maxEn(k - 10, k + 11) - es[k] >= 3) valle[k] = 1;
+  }
+  const niv = new Array(cuadros);
+  for (let t = 0; t < cuadros; t++) {
+    let ka = Math.floor((desde + t / fps) / PASO);
+    let kb = Math.max(ka + 1, Math.floor((desde + (t + 1) / fps) / PASO));
+    ka = Math.min(ka, n); kb = Math.min(kb, n);
+    let son = 0, picoMax = -Infinity, hayValle = false;
+    for (let k = ka; k < kb; k++) { son += sonora[k]; if (pico[k]) picoMax = Math.max(picoMax, norm(k)); if (valle[k]) hayValle = true; }
+    if (kb <= ka || son / (kb - ka) < 0.4) niv[t] = 0;
+    else if (picoMax > -Infinity) niv[t] = picoMax >= 0.6 ? 2 : 1;
+    else niv[t] = hayValle ? 0 : 1;
+  }
+  // una boca no queda abierta más de dos cuadros seguidos: al tercero se cierra (aleteo de habla)
+  for (let t = 0, corrida = 0; t < cuadros; t++) {
+    if (niv[t]) { corrida++; if (corrida === 3) { niv[t] = 0; corrida = 0; } } else corrida = 0;
+  }
+  // no repetir la misma boca abierta dos cuadros seguidos
+  for (let t = 1; t < cuadros; t++) if (niv[t] && niv[t] === niv[t - 1]) niv[t] = niv[t] === 2 ? 1 : 2;
+  // ruido suelto en el silencio
+  for (let t = 1; t < cuadros - 1; t++) {
+    if (niv[t] && !niv[t - 1] && !niv[t + 1] && !sonora[Math.min(n - 1, Math.floor((desde + (t + 0.5) / fps) / PASO))]) niv[t] = 0;
+  }
+  return niv.join('');
 }

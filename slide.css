@@ -150,3 +150,9 @@
 .diap.anima.repinta [data-anim][data-bucle] { animation: var(--lp-n) var(--lp-t, 1.6s) var(--lp-f, ease-in-out) 0s infinite !important; }
 .diap.anima.repinta [data-t="codigo"][data-lin-anim="1"] .cb-l { animation: none !important; }
 .diap.anima.repinta [data-disp="clic"].visto:not([data-bucle]) { animation: none !important; }
+
+/* Stop motion: bocas sincronizadas. Un personaje que habla trae tres bocas (data-boca 0/1/2);
+   se ve solo la que pide el nivel del cuadro (data-nivel en el fotograma). Sin nivel: boca cerrada. */
+.diap [data-boca="1"], .diap [data-boca="2"] { display: none; }
+.diap[data-nivel="1"] [data-boca="0"], .diap[data-nivel="2"] [data-boca="0"] { display: none; }
+.diap[data-nivel="1"] [data-boca="1"], .diap[data-nivel="2"] [data-boca="2"] { display: block; }
