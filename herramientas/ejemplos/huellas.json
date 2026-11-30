@@ -1,0 +1,20 @@
+{
+ "eod-unal-recortes": {
+  "EOD_UNAL_Parte1de4.json": "40a2e8ba61d91c1dd316fe3837b48710",
+  "EOD_UNAL_Parte2de4.json": "bcebc920ca7ae40a799b8667195c8fb3",
+  "EOD_UNAL_Parte3de4.json": "a223d72b336e73985832a88283ae63e0",
+  "EOD_UNAL_Parte4de4.json": "087f3bbf0f35b9ab2ff04fece42cb41d"
+ },
+ "singapur-collage": {
+  "Singapur_collage_Parte1de4.json": "2dac30cd9ae18a4db55e2e516313f71d",
+  "Singapur_collage_Parte2de4.json": "5676c78b218834f5215c80a94f88905c",
+  "Singapur_collage_Parte3de4.json": "04e713cb1554df436e88e053c25aa42e",
+  "Singapur_collage_Parte4de4.json": "546f5d44e5af1f4af83b42b47773b362"
+ },
+ "singapur-isometrico": {
+  "Singapur_isometrico_Parte1de4.json": "f6841d63198a8a4fc0e4dab750b4b9b9",
+  "Singapur_isometrico_Parte2de4.json": "b9d3b5e16db72e928c02767a196f4f96",
+  "Singapur_isometrico_Parte3de4.json": "b843129e73e975b1d720c05d4b5ca1e4",
+  "Singapur_isometrico_Parte4de4.json": "07a76749999dd6fa04dd1e2302cc083b"
+ }
+}
