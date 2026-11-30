@@ -1,0 +1,7 @@
+# modelos de voz descargados, temporales y salidas regenerables
+.modelos/
+.tmp/
+__pycache__/
+ejemplos/*/salida/
+*.mudo.mp4
+plantillas/salida/

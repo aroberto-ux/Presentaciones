@@ -1,0 +1,10 @@
+# Herramientas de animación (python3 -m pip install -r herramientas/requisitos.txt)
+numpy
+pillow
+playwright          # luego: python3 -m playwright install chromium   (si no hay Google Chrome; para H.264 usa Chrome)
+sherpa-onnx         # transcribir.py (Whisper sin GPU)
+fonttools           # instalar_fuentes.py
+brotli              # instalar_fuentes.py (woff2)
+scipy               # ejemplos/eod-unal-recortes/mapa_bogota.py
+shapely             # ejemplos/eod-unal-recortes/mapa_bogota.py
+# Además, del sistema: ffmpeg (audio y video) y, para el MP4 con WebCodecs, Google Chrome.
