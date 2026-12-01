@@ -1,0 +1,269 @@
+GUION DE NARRACIÓN PARA ELEVENLABS
+El músico de las espinas · 2 partes · duración total 7:37.0
+
+CONFIGURACIÓN RECOMENDADA
+- Modelo: Eleven Multilingual v2 (lee bien el español y respeta las etiquetas <break>).
+- Velocidad (Speed): 1.1. Los tiempos están calculados para esa velocidad.
+- Estabilidad 50 % · Similitud 75 % · Estilo 0–15 % · Speaker boost activado.
+
+CÓMO USARLO
+1. Genera un audio por cada bloque «PARA PEGAR EN ELEVENLABS», tal cual, con las etiquetas <break>.
+2. Pon cada audio en el minuto que indica su bloque (tiempo del video completo).
+3. Si una frase se corre, muévela al tiempo de la tabla. Luego, para afinar, transcribe el audio final
+   (transcribir.py) y vuelve a anclar la animación a los tiempos reales.
+
+==============================================================================
+PARTE 1  ·  3:46.5  ·  del 0:00.0 al 3:46.5 del video completo
+==============================================================================
+
+TABLA DE TIEMPOS
+  [0:00.4] (parte 1: 0:00.4) ~4.2 s · 1 · Portada.
+      El músico de las espinas. Un cuento tradicional de los hermanos Grimm.
+  [0:09.5] (parte 1: 0:09.5) ~4.1 s · 2 · El criado fiel.
+      Un hombre rico tenía un criado que le servía con la mayor fidelidad.
+  [0:14.5] (parte 1: 0:14.5) ~5.3 s · 2 · El criado fiel.
+      Era el primero que se levantaba por la mañana y el último que se acostaba por la noche.
+  [0:20.5] (parte 1: 0:20.5) ~6.2 s · 2 · El criado fiel.
+      Lo difícil, de lo que los otros huían, lo hacía sin vacilar; nunca se quejaba y siempre estaba alegre.
+  [0:28.0] (parte 1: 0:28.0) ~5.9 s · 3 · El amo no paga.
+      Al cumplirse el plazo, el amo no le pagó. «Así ahorro mi dinero», pensaba, «y mi criado se queda».
+  [0:35.0] (parte 1: 0:35.0) ~5.6 s · 3 · El amo no paga.
+      El criado no reclamó. El segundo año pasó igual: tampoco recibió su salario, pero nada dijo.
+  [0:42.0] (parte 1: 0:42.0) ~5.9 s · 3 · El amo no paga.
+      Al terminar el tercer año, el amo por fin se acordó; llevó la mano al bolsillo, pero no sacó nada.
+  [0:50.0] (parte 1: 0:50.0) ~2.5 s · 4 · Quiero ver el mundo.
+      Entonces el muchacho se decidió a hablar.
+  [0:54.0] (parte 1: 0:54.0) ~6.2 s · 4 · Quiero ver el mundo.
+      —Señor, os he servido fielmente tres años; dadme lo que en justicia me pertenece: quiero ver el mundo.
+  [1:01.5] (parte 1: 1:01.5) ~4.7 s · 4 · Quiero ver el mundo.
+      —Sí, amigo mío —respondió el avaro—, me has servido bien y se te pagará bien.
+  [1:08.5] (parte 1: 1:08.5) ~5.0 s · 4 · Quiero ver el mundo.
+      Y le dio tres ochavos, uno a uno. «Un ochavo por cada año», dijo. «¡Buen salario!».
+  [1:16.0] (parte 1: 1:16.0) ~3.8 s · 4 · Quiero ver el mundo.
+      El pobre muchacho, que no entendía de monedas, tomó su capital.
+  [1:20.5] (parte 1: 1:20.5) ~4.5 s · 4 · Quiero ver el mundo.
+      «¡Qué lleno tengo el bolsillo!», pensó. «¿Qué cosa mala puede sucederme?».
+  [1:27.0] (parte 1: 1:27.0) ~4.2 s · 5 · El enano del chaparro.
+      Se puso en camino por valles y montes, cantando y saltando de alegría.
+  [1:33.0] (parte 1: 1:33.0) ~2.8 s · 5 · El enano del chaparro.
+      Cerca de un chaparro encontró a un hombrecillo.
+  [1:37.5] (parte 1: 1:37.5) ~3.9 s · 5 · El enano del chaparro.
+      —¿Dónde vas tan alegre? No tienes muchos cuidados, a lo que veo.
+  [1:43.0] (parte 1: 1:43.0) ~6.1 s · 5 · El enano del chaparro.
+      —Soy rico —dijo el joven—, llevo en el bolsillo el salario de tres años. Tres ochavos, bien contados.
+  [1:50.0] (parte 1: 1:50.0) ~7.0 s · 5 · El enano del chaparro.
+      —Escucha —dijo el enano—: soy un pobre en la última miseria. Dame tus tres ochavos; tú eres joven y ganarás el pan.
+  [1:59.0] (parte 1: 1:59.0) ~3.6 s · 6 · El buen corazón.
+      El joven tenía buen corazón; se compadeció del hombrecillo.
+  [2:05.0] (parte 1: 2:05.0) ~4.2 s · 6 · El buen corazón.
+      —Tómalos, por el amor de Dios —dijo—; yo bien puedo pasarme sin ellos.
+  [2:11.0] (parte 1: 2:11.0) ~5.3 s · 6 · El buen corazón.
+      —Tienes buen corazón —repuso el enano—. Pide tres cosas, y por cada ochavo tendrás una.
+  [2:20.0] (parte 1: 2:20.0) ~5.2 s · 7 · Los tres deseos.
+      —¿Entiendes de magia? Pues bien: primero, una cerbatana que no yerre nunca el blanco.
+  [2:27.0] (parte 1: 2:27.0) ~4.2 s · 7 · Los tres deseos.
+      —Segundo, un violín que obligue a bailar a todo el que lo oiga tocar.
+  [2:33.0] (parte 1: 2:33.0) ~3.8 s · 7 · Los tres deseos.
+      —Y tercero, que cuando pida algo a alguien, no pueda negármelo.
+  [2:40.0] (parte 1: 2:40.0) ~3.6 s · 7 · Los tres deseos.
+      —Todo lo tienes ya —dijo el enano, y entreabrió el chaparro.
+  [2:47.0] (parte 1: 2:47.0) ~4.7 s · 7 · Los tres deseos.
+      Allí estaban el violín y la cerbatana, como puestos a propósito, y se los dio.
+  [2:54.0] (parte 1: 2:54.0) ~6.4 s · 7 · Los tres deseos.
+      —Cuando pidas algo, nadie podrá negártelo. «¿Qué más puedo desear?», se dijo el mozo, y siguió su camino.
+  [3:04.0] (parte 1: 3:04.0) ~6.1 s · 8 · El pájaro y el usurero.
+      Más lejos vio a un usurero avaro, inmóvil, escuchando el cántico de un pájaro en lo alto de un árbol.
+  [3:12.0] (parte 1: 3:12.0) ~5.2 s · 8 · El pájaro y el usurero.
+      —¡Maravilla! —exclamaba—. ¡Un animal tan pequeño con voz tan grande! Quisiera cogerlo.
+  [3:19.5] (parte 1: 3:19.5) ~4.2 s · 8 · El pájaro y el usurero.
+      —Si no quieres más que eso —dijo el mozo—, pronto estará en el suelo.
+  [3:26.0] (parte 1: 3:26.0) ~4.8 s · 9 · El disparo.
+      Apuntó tan bien que el pájaro cayó entre las espinas que había al pie del árbol.
+  [3:34.5] (parte 1: 3:34.5) ~2.8 s · 9 · El disparo.
+      —Anda, avaro —dijo el mozo—, y coge tu pájaro.
+  [3:40.0] (parte 1: 3:40.0) ~3.9 s · 9 · El disparo.
+      El usurero se puso a cuatro patas para meterse entre las espinas.
+
+PARA PEGAR EN ELEVENLABS · audio 1a → en 0:00.4 del video completo ↓
+
+El músico de las espinas. Un cuento tradicional de los hermanos Grimm.
+
+PARA PEGAR EN ELEVENLABS · audio 1b → en 0:09.5 del video completo ↓
+
+Un hombre rico tenía un criado que le servía con la mayor fidelidad. <break time="0.9s" />
+Era el primero que se levantaba por la mañana y el último que se acostaba por la noche. <break time="0.7s" />
+Lo difícil, de lo que los otros huían, lo hacía sin vacilar; nunca se quejaba y siempre estaba alegre. <break time="1.3s" />
+Al cumplirse el plazo, el amo no le pagó. «Así ahorro mi dinero», pensaba, «y mi criado se queda». <break time="1.1s" />
+El criado no reclamó. El segundo año pasó igual: tampoco recibió su salario, pero nada dijo. <break time="1.4s" />
+Al terminar el tercer año, el amo por fin se acordó; llevó la mano al bolsillo, pero no sacó nada. <break time="2.1s" />
+Entonces el muchacho se decidió a hablar. <break time="1.5s" />
+—Señor, os he servido fielmente tres años; dadme lo que en justicia me pertenece: quiero ver el mundo. <break time="1.3s" />
+—Sí, amigo mío —respondió el avaro—, me has servido bien y se te pagará bien. <break time="2.3s" />
+Y le dio tres ochavos, uno a uno. «Un ochavo por cada año», dijo. «¡Buen salario!». <break time="2.5s" />
+El pobre muchacho, que no entendía de monedas, tomó su capital. <break time="0.7s" />
+«¡Qué lleno tengo el bolsillo!», pensó. «¿Qué cosa mala puede sucederme?». <break time="2.0s" />
+Se puso en camino por valles y montes, cantando y saltando de alegría. <break time="1.8s" />
+Cerca de un chaparro encontró a un hombrecillo. <break time="1.7s" />
+—¿Dónde vas tan alegre? No tienes muchos cuidados, a lo que veo. <break time="1.6s" />
+—Soy rico —dijo el joven—, llevo en el bolsillo el salario de tres años. Tres ochavos, bien contados. <break time="0.9s" />
+—Escucha —dijo el enano—: soy un pobre en la última miseria. Dame tus tres ochavos; tú eres joven y ganarás el pan. <break time="2.0s" />
+El joven tenía buen corazón; se compadeció del hombrecillo. <break time="2.4s" />
+—Tómalos, por el amor de Dios —dijo—; yo bien puedo pasarme sin ellos. <break time="1.8s" />
+—Tienes buen corazón —repuso el enano—. Pide tres cosas, y por cada ochavo tendrás una.
+
+PARA PEGAR EN ELEVENLABS · audio 1c → en 2:20.0 del video completo ↓
+
+—¿Entiendes de magia? Pues bien: primero, una cerbatana que no yerre nunca el blanco. <break time="1.8s" />
+—Segundo, un violín que obligue a bailar a todo el que lo oiga tocar. <break time="1.8s" />
+—Y tercero, que cuando pida algo a alguien, no pueda negármelo.
+
+PARA PEGAR EN ELEVENLABS · audio 1d → en 2:40.0 del video completo ↓
+
+—Todo lo tienes ya —dijo el enano, y entreabrió el chaparro.
+
+PARA PEGAR EN ELEVENLABS · audio 1e → en 2:47.0 del video completo ↓
+
+Allí estaban el violín y la cerbatana, como puestos a propósito, y se los dio. <break time="2.3s" />
+—Cuando pidas algo, nadie podrá negártelo. «¿Qué más puedo desear?», se dijo el mozo, y siguió su camino.
+
+PARA PEGAR EN ELEVENLABS · audio 1f → en 3:04.0 del video completo ↓
+
+Más lejos vio a un usurero avaro, inmóvil, escuchando el cántico de un pájaro en lo alto de un árbol. <break time="1.9s" />
+—¡Maravilla! —exclamaba—. ¡Un animal tan pequeño con voz tan grande! Quisiera cogerlo. <break time="2.3s" />
+—Si no quieres más que eso —dijo el mozo—, pronto estará en el suelo. <break time="2.3s" />
+Apuntó tan bien que el pájaro cayó entre las espinas que había al pie del árbol.
+
+PARA PEGAR EN ELEVENLABS · audio 1g → en 3:34.5 del video completo ↓
+
+—Anda, avaro —dijo el mozo—, y coge tu pájaro. <break time="2.7s" />
+El usurero se puso a cuatro patas para meterse entre las espinas.
+
+==============================================================================
+PARTE 2  ·  3:50.5  ·  del 3:46.5 al 7:37.0 del video completo
+==============================================================================
+
+TABLA DE TIEMPOS
+  [3:46.5] (parte 2: 0:00.0) ~5.2 s · 10 · ¡A bailar!.
+      En cuanto estuvo en medio, el mozo, por divertirse, tomó el violín y se puso a tocar.
+  [3:53.5] (parte 2: 0:07.0) ~5.5 s · 10 · ¡A bailar!.
+      Y el usurero empezó a mover los pies y a saltar; cuanto más tocaba, con más ardor bailaba.
+  [4:01.0] (parte 2: 0:14.5) ~5.5 s · 10 · ¡A bailar!.
+      Pero las espinas le desgarraban la ropa, le arrancaban la barba y lo llenaban de arañazos.
+  [4:08.0] (parte 2: 0:21.5) ~4.4 s · 10 · ¡A bailar!.
+      —¡Ah! ¿Qué música es esa? —gritó—. ¡Dejad el violín, yo no quiero bailar!
+  [4:15.0] (parte 2: 0:28.5) ~4.9 s · 10 · ¡A bailar!.
+      Pero el mozo seguía: «Has desollado a mucha gente; que te desuellen las espinas».
+  [4:23.0] (parte 2: 0:36.5) ~6.0 s · 11 · La bolsa de oro.
+      —¡Desgraciado de mí! —exclamaba—. Te daré lo que quieras si dejas de tocar: una bolsa llena de oro.
+  [4:31.0] (parte 2: 0:44.5) ~5.4 s · 11 · La bolsa de oro.
+      —Ya que eres tan generoso —dijo el mozo—, dejo de tocar; pero bailas con gran perfección.
+  [4:39.0] (parte 2: 0:52.5) ~2.0 s · 11 · La bolsa de oro.
+      Tomó la bolsa y siguió su camino.
+  [4:45.0] (parte 2: 0:58.5) ~2.9 s · 12 · Ante el juez.
+      El usurero corrió a la ciudad, a buscar al juez.
+  [4:51.0] (parte 2: 1:04.5) ~6.6 s · 12 · Ante el juez.
+      —¡Señor! Me han despojado y robado en el camino: mi ropa hecha jirones, mi cuerpo arañado, ¡mi dinero robado!
+  [4:59.0] (parte 2: 1:12.5) ~3.4 s · 12 · Ante el juez.
+      —¿Un soldado te puso así, a sablazos? —preguntó el juez.
+  [5:05.5] (parte 2: 1:19.0) ~4.7 s · 12 · Ante el juez.
+      —No llevaba espada —dijo—, sino una cerbatana al hombro y un violín al cuello.
+  [5:13.0] (parte 2: 1:26.5) ~5.0 s · 13 · Prenden al mozo.
+      El juez mandó a sus hombres; pronto encontraron al mozo con la bolsa de oro encima.
+  [5:21.0] (parte 2: 1:34.5) ~5.6 s · 13 · Prenden al mozo.
+      —Yo no lo toqué —dijo el mozo—; él me dio el oro por su voluntad, para que callara mi violín.
+  [5:29.0] (parte 2: 1:42.5) ~3.7 s · 13 · Prenden al mozo.
+      —¡Toma las mentiras al vuelo, como moscas! —gritó el usurero.
+  [5:36.0] (parte 2: 1:49.5) ~5.4 s · 13 · Prenden al mozo.
+      El juez no le creyó: «Los avaros no regalan su dinero». Y condenó al muchacho a la horca.
+  [5:45.0] (parte 2: 1:58.5) ~5.5 s · 14 · Un último deseo.
+      Cuando lo llevaban a la horca, el usurero aún le gritaba: «¡Perro músico, ya vas a pagar!».
+  [5:53.0] (parte 2: 2:06.5) ~5.3 s · 14 · Un último deseo.
+      El mozo subió tranquilo la escalera, pero en el último peldaño se volvió hacia el juez.
+  [6:00.0] (parte 2: 2:13.5) ~5.7 s · 14 · Un último deseo.
+      —Concededme una cosa antes de morir. —Te la concedo —dijo el juez—, mientras no pidas la vida.
+  [6:08.0] (parte 2: 2:21.5) ~3.4 s · 14 · Un último deseo.
+      —No pido la vida: solo tocar, por última vez, el violín.
+  [6:15.0] (parte 2: 2:28.5) ~4.9 s · 14 · Un último deseo.
+      —¡Por amor de Dios, no se lo permitáis! —gritó el usurero—. ¡Atadme, atadme bien!
+  [6:22.0] (parte 2: 2:35.5) ~5.3 s · 15 · El baile de todos.
+      Al primer golpe de arco, todos empezaron a moverse: el juez, el escribano, los guardias.
+  [6:30.0] (parte 2: 2:43.5) ~5.2 s · 15 · El baile de todos.
+      Al segundo golpe, todos saltaban y bailaban; el juez y el usurero, más alto que nadie.
+  [6:38.0] (parte 2: 2:51.5) ~5.3 s · 15 · El baile de todos.
+      Bailaban gordos y flacos, jóvenes y viejos; hasta los perros se alzaban sobre las patas.
+  [6:46.0] (parte 2: 2:59.5) ~5.6 s · 15 · El baile de todos.
+      Las cabezas chocaban y la multitud gemía. «¡Te perdono —gritó el juez—, pero deja de tocar!».
+  [6:54.0] (parte 2: 3:07.5) ~5.0 s · 16 · La confesión.
+      El mozo colgó el violín del cuello y bajó. Se acercó al usurero, caído en el suelo.
+  [7:01.0] (parte 2: 3:14.5) ~3.0 s · 16 · La confesión.
+      —Confiesa de dónde salió tu oro, o vuelvo a tocar.
+  [7:08.0] (parte 2: 3:21.5) ~4.1 s · 16 · La confesión.
+      —¡Lo robé, lo robé! —exclamó el usurero—. Tú lo habías ganado bien.
+  [7:15.0] (parte 2: 3:28.5) ~4.7 s · 16 · La confesión.
+      Entonces el juez prendió al usurero y lo hizo ahorcar, como el ladrón que era.
+  [7:23.0] (parte 2: 3:36.5) ~4.5 s · 17 · Colorín colorado.
+      Y el buen músico siguió su camino, con su violín, su oro y su buena suerte.
+  [7:30.0] (parte 2: 3:43.5) ~2.7 s · 17 · Colorín colorado.
+      Colorín colorado, este cuento se ha acabado.
+
+PARA PEGAR EN ELEVENLABS · audio 2a → en 3:46.5 del video completo ↓
+
+En cuanto estuvo en medio, el mozo, por divertirse, tomó el violín y se puso a tocar. <break time="1.8s" />
+Y el usurero empezó a mover los pies y a saltar; cuanto más tocaba, con más ardor bailaba. <break time="2.0s" />
+Pero las espinas le desgarraban la ropa, le arrancaban la barba y lo llenaban de arañazos. <break time="1.5s" />
+—¡Ah! ¿Qué música es esa? —gritó—. ¡Dejad el violín, yo no quiero bailar! <break time="2.6s" />
+Pero el mozo seguía: «Has desollado a mucha gente; que te desuellen las espinas».
+
+PARA PEGAR EN ELEVENLABS · audio 2b → en 4:23.0 del video completo ↓
+
+—¡Desgraciado de mí! —exclamaba—. Te daré lo que quieras si dejas de tocar: una bolsa llena de oro. <break time="2.0s" />
+—Ya que eres tan generoso —dijo el mozo—, dejo de tocar; pero bailas con gran perfección. <break time="2.6s" />
+Tomó la bolsa y siguió su camino.
+
+PARA PEGAR EN ELEVENLABS · audio 2c → en 4:45.0 del video completo ↓
+
+El usurero corrió a la ciudad, a buscar al juez.
+
+PARA PEGAR EN ELEVENLABS · audio 2d → en 4:51.0 del video completo ↓
+
+—¡Señor! Me han despojado y robado en el camino: mi ropa hecha jirones, mi cuerpo arañado, ¡mi dinero robado! <break time="1.4s" />
+—¿Un soldado te puso así, a sablazos? —preguntó el juez.
+
+PARA PEGAR EN ELEVENLABS · audio 2e → en 5:05.5 del video completo ↓
+
+—No llevaba espada —dijo—, sino una cerbatana al hombro y un violín al cuello. <break time="2.8s" />
+El juez mandó a sus hombres; pronto encontraron al mozo con la bolsa de oro encima. <break time="3.0s" />
+—Yo no lo toqué —dijo el mozo—; él me dio el oro por su voluntad, para que callara mi violín. <break time="2.4s" />
+—¡Toma las mentiras al vuelo, como moscas! —gritó el usurero.
+
+PARA PEGAR EN ELEVENLABS · audio 2f → en 5:36.0 del video completo ↓
+
+El juez no le creyó: «Los avaros no regalan su dinero». Y condenó al muchacho a la horca.
+
+PARA PEGAR EN ELEVENLABS · audio 2g → en 5:45.0 del video completo ↓
+
+Cuando lo llevaban a la horca, el usurero aún le gritaba: «¡Perro músico, ya vas a pagar!». <break time="2.5s" />
+El mozo subió tranquilo la escalera, pero en el último peldaño se volvió hacia el juez. <break time="1.7s" />
+—Concededme una cosa antes de morir. —Te la concedo —dijo el juez—, mientras no pidas la vida. <break time="2.3s" />
+—No pido la vida: solo tocar, por última vez, el violín.
+
+PARA PEGAR EN ELEVENLABS · audio 2h → en 6:15.0 del video completo ↓
+
+—¡Por amor de Dios, no se lo permitáis! —gritó el usurero—. ¡Atadme, atadme bien! <break time="2.1s" />
+Al primer golpe de arco, todos empezaron a moverse: el juez, el escribano, los guardias. <break time="2.7s" />
+Al segundo golpe, todos saltaban y bailaban; el juez y el usurero, más alto que nadie. <break time="2.8s" />
+Bailaban gordos y flacos, jóvenes y viejos; hasta los perros se alzaban sobre las patas. <break time="2.7s" />
+Las cabezas chocaban y la multitud gemía. «¡Te perdono —gritó el juez—, pero deja de tocar!». <break time="2.4s" />
+El mozo colgó el violín del cuello y bajó. Se acercó al usurero, caído en el suelo. <break time="2.0s" />
+—Confiesa de dónde salió tu oro, o vuelvo a tocar.
+
+PARA PEGAR EN ELEVENLABS · audio 2i → en 7:08.0 del video completo ↓
+
+—¡Lo robé, lo robé! —exclamó el usurero—. Tú lo habías ganado bien. <break time="2.9s" />
+Entonces el juez prendió al usurero y lo hizo ahorcar, como el ladrón que era.
+
+PARA PEGAR EN ELEVENLABS · audio 2j → en 7:23.0 del video completo ↓
+
+Y el buen músico siguió su camino, con su violín, su oro y su buena suerte. <break time="2.5s" />
+Colorín colorado, este cuento se ha acabado.
+
