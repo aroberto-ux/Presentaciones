@@ -245,3 +245,102 @@ def cielo_campo(noche=False, nubes_dx=0):
             # camino de tierra que cruza
             caja(0, 648, 1280, 72, f'background:{"#5a4a38" if noche else "#c9a56a"};border-top:3px solid rgba(90,60,30,0.3)'),
             caja(0, 640, 1280, 10, f'background:{"#6b5a44" if noche else "#d8b87a"}')]
+
+
+# ─── decoración de campo (estática: da riqueza al fondo sin afectar la fluidez) ─────────────────
+
+def arbusto(cx, base, s=1.0, verde='#3f8a3f', oscuro='#2f6b2f'):
+    """Arbusto redondo de follaje (más pequeño y simple que arbol_copa)."""
+    o = []
+    for dx, dy, r in ((-30, -24, 34), (6, -40, 38), (34, -22, 32), (0, -10, 30)):
+        o.append(caja(cx + dx * s - r * s, base + dy * s - r * s, 2 * r * s, 2 * r * s,
+                      f'background:{verde};border-radius:50%;' + PAPEL))
+    for dx, dy, r in ((-6, -48, 16), (22, -30, 13)):
+        o.append(caja(cx + dx * s - r * s, base + dy * s - r * s, 2 * r * s, 2 * r * s,
+                      f'background:{oscuro};border-radius:50%;opacity:0.55'))
+    return o
+
+
+def flores(cx, base, n_flores=5, s=1.0, ancho=160):
+    """Grupo de florecitas de papel sobre la hierba (determinista)."""
+    rnd = _R.random.Random(int(cx) * 7 + 3) if hasattr(_R, 'random') else None
+    import random as _rnd
+    rnd = _rnd.Random(int(cx) * 7 + 3)
+    cols = ['#f06292', '#ffd54f', '#ff8a65', '#ba68c8', '#fff']
+    o = []
+    for _ in range(n_flores):
+        dx = rnd.uniform(-ancho / 2, ancho / 2)
+        dy = rnd.uniform(-8, 8)
+        col = cols[rnd.randrange(len(cols))]
+        x, y = cx + dx, base + dy
+        # tallo
+        o.append(caja(x - 1.5, y - 20 * s, 3 * s, 22 * s, 'background:#3f8a3f;border-radius:2px'))
+        # 4 pétalos + centro
+        for a in (0, 90, 180, 270):
+            ddx, ddy = rot_punto(0, -6 * s, a)
+            o.append(caja(x + ddx - 4 * s, y - 20 * s + ddy - 4 * s, 8 * s, 8 * s,
+                          f'background:{col};border-radius:50%'))
+        o.append(caja(x - 3 * s, y - 20 * s - 3 * s, 6 * s, 6 * s, 'background:#fbc02d;border-radius:50%'))
+    return o
+
+
+def piedras(cx, base, n_pied=3, s=1.0, ancho=120):
+    """Piedritas de papel al borde del camino (determinista)."""
+    import random as _rnd
+    rnd = _rnd.Random(int(cx) * 13 + 5)
+    cols = ['#9e9e8c', '#8a8a78', '#b0ab98']
+    o = []
+    for _ in range(n_pied):
+        dx = rnd.uniform(-ancho / 2, ancho / 2)
+        w = rnd.uniform(22, 44) * s
+        h = w * rnd.uniform(0.55, 0.75)
+        col = cols[rnd.randrange(len(cols))]
+        o.append(caja(cx + dx - w / 2, base - h, w, h,
+                      f'background:{col};border-radius:50% 50% 45% 45%;' + PAPEL))
+    return o
+
+
+def matojo_hierba(cx, base, s=1.0, color='#4f9e3f'):
+    """Matojo de briznas de hierba (abanico de hojitas)."""
+    o = []
+    for a in (-34, -16, 0, 16, 34):
+        h = 34 * s * (1.0 - abs(a) / 90)
+        dx, dy = rot_punto(0, -h, a)
+        o.append(caja(cx - 2, base - h, 4, h, f'background:{color};border-radius:3px', rot=a, origen='50% 100%'))
+    return o
+
+
+def colina_lejana(cx, base, w, h, color):
+    """Loma suave y baja de fondo (casquete de elipse muy achatado) para dar profundidad al horizonte."""
+    return [caja(cx - w / 2, base - h, w, h * 4, f'background:{color};border-radius:50%;' + PAPEL)]
+
+
+def campo_decorado(noche=False, nubes_dx=0, flores_en=(), arbustos=(), piedras_en=(), matojos=(), lomas=True):
+    """cielo_campo + una capa de decoración reutilizable.
+    - lomas: dos lomas bajas en el horizonte (tras los pinos) para dar profundidad.
+    - arbustos: lista de (cx, base[, s]).  flores_en/piedras_en: lista de (cx, base).  matojos: lista de cx.
+    El orden importa: lomas al fondo (justo tras el paisaje base), luego arbustos, piedras, flores y matojos."""
+    base_p = cielo_campo(noche=noche, nubes_dx=nubes_dx)
+    o = [base_p[0]]                          # paisaje (cielo + pinos + suelo: el suelo arranca en y≈540)
+    if lomas and not noche:
+        # ondulaciones suaves del prado, asentadas en la línea del suelo (y≈545), tono verde cercano
+        o += colina_lejana(300, 548, 560, 26, '#8ec96a') + colina_lejana(980, 552, 520, 22, '#83bf60')
+    o += base_p[1:]                          # el camino de tierra va por delante
+    for a in arbustos:
+        o += arbusto(*a)
+    for cx, base in flores_en:
+        o += flores(cx, base)
+    for cx, base in piedras_en:
+        o += piedras(cx, base)
+    for cx in matojos:
+        o += matojo_hierba(cx, 644)
+    return o
+
+
+def nube(cx, cy, s=1.0):
+    """Nube de papel suelta (para animarla a la deriva con amb, por encima del paisaje)."""
+    o = []
+    for dx, dy, r in ((-46, 6, 30), (-12, -10, 40), (28, -4, 34), (56, 10, 26), (8, 14, 30)):
+        o.append(caja(cx + dx * s - r * s, cy + dy * s - r * s, 2 * r * s, 2 * r * s,
+                      'background:#fdfdfb;border-radius:50%;' + PAPEL))
+    return o

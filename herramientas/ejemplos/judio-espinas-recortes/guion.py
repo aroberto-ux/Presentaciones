@@ -48,6 +48,16 @@ def P(tipo, *a, habla=False, **k):
     out = personaje(tipo, *a, **k)
     return out
 
+
+# ── vida ambiental: parpadeo + respiración para personajes quietos que escuchan ──
+# Durante la pausa de un golpe (amb recorre k=0..K-1), el personaje respira (la cabeza
+# sube y baja un pelo) y parpadea en un par de fotogramas. Da «vida» sin desplazarlo.
+def vivo(tipo, cx, pie, s=1.0, mira=1, boca='sonrisa', brazo=None, k=0, K=6, resp=1.5):
+    fase = [0, 1, 2, 1, 0, 0][k % 6]           # respiración suave: la cabeza sube y vuelve
+    parp = (k % K) in (2, K - 1)               # parpadea a media pausa y al final
+    return P(tipo, cx, pie, s, mira=mira, boca=boca, brazo=brazo,
+             cabeza=-fase * resp, parpadeo=parp)
+
 # ═════════════════════════════════════════════════════════════════════════
 #   Las escenas del cuento. Cada golpe empieza en el segundo (estimado) en que
 #   arranca su frase; sincronizar() reparte las pausas para que calce con la voz.
@@ -72,20 +82,28 @@ def bolsillo_mozo(cx, pie, s=1.0, mira=1):
 
 
 # ── 1 · Portada ──────────────────────────────────────────────────────────
-A = escena('1 · Portada', cielo_campo())
+A = escena('1 · Portada', PC.campo_decorado(
+    arbustos=[(140, 616, 0.9), (1130, 618, 0.95)],
+    flores_en=[(240, 654), (1020, 656)], matojos=[70, 1200]))
 A.golpe(0.4, '— NARRACIÓN: El músico de las espinas. Un cuento tradicional de los hermanos Grimm.',
         titulo=I(PC.tarjeta_titulo(200, 120, 880, 230, '#fdf2d8', -1.5) + [
             texto(230, 150, 820, 'El músico<br>de las espinas', 70, '#7a3b14', 900, 'center', -1.5, CS, 1.05),
             texto(230, 300, 820, 'Cuento de los hermanos Grimm', 26, '#9e6a28', 800, 'center', -1.5, PO)], 'cae', 0, 6))
 A.golpe(5.2, '', violin_p=I(violin(880, 430, 0.9, rot=-14), 'sube', 0, 5),
-        pajarito=I(pajaro(300, 470, 1.1), 'izq', 2, 5))
+        pajarito=I(pajaro(300, 470, 1.1), 'izq', 2, 5),
+        nube_der=I(PC.nube(520, 70, 1.0), None, amb=lambda k, K: PC.nube(520 + k * 6, 70, 1.0)))
 
 # ── 2 · El criado fiel ───────────────────────────────────────────────────
-casa_fondo = cielo_campo() + [
-    caja(60, 300, 420, 330, 'background:#c98a4a;border-radius:8px;' + PAPEL),            # casa del amo
-    caja(40, 276, 460, 46, 'background:#8a4a1e;border-radius:8px'),                      # tejado
-    caja(140, 420, 90, 120, 'background:#6b4a28;border-radius:6px 6px 0 0'),             # puerta
-    caja(300, 380, 110, 90, 'background:#bfe3ff;border-radius:6px;' + BISEL)]           # ventana
+casa_fondo = PC.campo_decorado(arbustos=[(560, 620, 0.85), (1120, 618, 0.9)],
+                               flores_en=[(760, 656)], matojos=[640, 1180]) + [
+    caja(40, 258, 468, 64, 'background:#8a4a1e;border-radius:10px 10px 0 0;' + SOMBRA_G),  # tejado
+    caja(24, 300, 30, 36, 'background:#8a4a1e'), caja(20, 282, 38, 22, 'background:#6b3a16;border-radius:4px'),  # chimenea
+    caja(60, 316, 420, 316, 'background:#c98a4a;border-radius:8px;' + PAPEL),            # casa del amo
+    caja(60, 316, 420, 316, 'background:repeating-linear-gradient(0deg,rgba(0,0,0,0.05) 0 2px,transparent 2px 22px);border-radius:8px'),  # ladrillos
+    caja(140, 430, 94, 202, 'background:#6b4a28;border-radius:8px 8px 0 0;' + BISEL),    # puerta
+    caja(216, 520, 10, 10, 'background:#d4a017;border-radius:50%'),                      # picaporte
+    caja(300, 386, 120, 96, 'background:#bfe3ff;border-radius:6px;' + BISEL),            # ventana
+    caja(356, 386, 6, 96, 'background:#6b4a28'), caja(300, 430, 120, 6, 'background:#6b4a28')]  # cruz de la ventana
 B = escena('2 · El criado fiel', casa_fondo)
 B.golpe(9.5, '— NARRACIÓN: Un hombre rico tenía un criado que le servía con la mayor fidelidad.',
         mozo=I(lambda p: P('mozo', 760, PISO, 1.0, paso=int(p * 3) % 4, brazo='senala'), 'izq', 0, 6, amb=lambda k, K: P('mozo', 760, PISO, 1.0, paso=k % 4)))
@@ -127,7 +145,10 @@ D.golpe(80.5, '— NARRACIÓN: «¡Qué lleno tengo el bolsillo!», pensó. «¿
         glob3=I(burbuja(500, 280, 460, '¡Qué lleno tengo el bolsillo!', 26, 'abajo-der'), 'cae', 0, 4))
 
 # ── 5 · El encuentro con el enano ────────────────────────────────────────
-campo_chaparro = cielo_campo(nubes_dx=0) + PC.arbol_copa(1150, 600, 240) + PC.chaparro(560, 600, 0.0)
+campo_chaparro = PC.campo_decorado(
+    arbustos=[(140, 612, 0.9), (1050, 616, 0.8)],
+    flores_en=[(380, 650), (720, 656)], piedras_en=[(480, 652)],
+    matojos=[70, 250, 940, 1180]) + PC.arbol_copa(1150, 600, 240) + PC.chaparro(560, 600, 0.0)
 E = escena('5 · El enano del chaparro', campo_chaparro)
 E.golpe(87.0, '— NARRACIÓN: Se puso en camino por valles y montes, cantando y saltando de alegría.',
         mozo=I(lambda p: P('mozo', 200 + int(p * 180), PISO, 1.0, paso=int(p * 3) % 4, boca='grande'), 'izq', 0, 6,
@@ -135,15 +156,18 @@ E.golpe(87.0, '— NARRACIÓN: Se puso en camino por valles y montes, cantando y
         notas_m=I([texto(120, 300, 80, '♪', 44, '#1d4ed8', 900, 'center'), texto(430, 250, 80, '♫', 40, '#7c3aed', 900, 'center')], 'cae', 2, 4))
 E.golpe(93.0, '— NARRACIÓN: Cerca de un chaparro encontró a un hombrecillo.',
         enano=I(lambda p: P('enano', 860, PISO, 0.72, mira=-1, boca='sonrisa'), 'der', 0, 5),
-        mozo=I(P('mozo', 280, PISO, 1.0, mira=1), None))
+        mozo=I(P('mozo', 280, PISO, 1.0, mira=1), None, amb=lambda k, K: vivo('mozo', 280, PISO, 1.0, mira=1, k=k, K=K)))
 E.golpe(97.5, '— NARRACIÓN: —¿Dónde vas tan alegre? No tienes muchos cuidados, a lo que veo.',
         enano=I(lambda p: P('enano', 860, PISO, 0.72, mira=-1, boca='grande', brazo='senala', habla=True), None),
+        mozo=I(P('mozo', 280, PISO, 1.0, mira=1), None, amb=lambda k, K: vivo('mozo', 280, PISO, 1.0, mira=1, k=k, K=K)),
         g1=I(burbuja(500, 300, 320, '¿Dónde vas tan alegre?', 24, 'abajo-der'), 'sube', 0, 4))
 E.golpe(103.0, '— NARRACIÓN: —Soy rico —dijo el joven—, llevo en el bolsillo el salario de tres años. Tres ochavos, bien contados.',
         mozo=I(lambda p: P('mozo', 280, PISO, 1.0, mira=1, boca='grande', brazo='arriba', habla=True), None),
+        enano=I(P('enano', 860, PISO, 0.72, mira=-1), None, amb=lambda k, K: vivo('enano', 860, PISO, 0.72, mira=-1, k=k, K=K)),
         g2=I(burbuja(160, 300, 320, 'Llevo tres ochavos', 24, 'abajo-izq'), 'sube', 0, 4), quitar=('g1',))
 E.golpe(110.0, '— NARRACIÓN: —Escucha —dijo el enano—: soy un pobre en la última miseria. Dame tus tres ochavos; tú eres joven y ganarás el pan.',
         enano=I(lambda p: P('enano', 860, PISO, 0.72, mira=-1, boca='grande', brazo='arriba', habla=True), None),
+        mozo=I(P('mozo', 280, PISO, 1.0, mira=1), None, amb=lambda k, K: vivo('mozo', 280, PISO, 1.0, mira=1, k=k, K=K)),
         g3=I(burbuja(470, 280, 360, 'Dame tus tres ochavos', 24, 'abajo-der'), 'sube', 0, 4), quitar=('g2',))
 
 # ── 6 · El buen corazón del mozo ─────────────────────────────────────────
@@ -180,7 +204,10 @@ Gx.golpe(174.0, '— NARRACIÓN: —Cuando pidas algo, nadie podrá negártelo. 
         enano=I(P('enano', 860, PISO, 0.72, mira=-1, boca='sonrisa'), None))
 
 # ── 8 · El pájaro en el árbol ────────────────────────────────────────────
-campo_arbol = cielo_campo() + PC.arbol_copa(980, 600, 320) + PC.espinas(820, 560, 320, 110)
+campo_arbol = PC.campo_decorado(
+    arbustos=[(120, 614, 0.85), (460, 620, 0.7)],
+    flores_en=[(300, 652), (560, 656)], piedras_en=[(180, 650)],
+    matojos=[60, 380, 640]) + PC.arbol_copa(980, 600, 320) + PC.espinas(820, 560, 320, 110)
 H = escena('8 · El pájaro y el usurero', campo_arbol)
 H.golpe(184.0, '— NARRACIÓN: Más lejos vio a un usurero avaro, inmóvil, escuchando el cántico de un pájaro en lo alto de un árbol.',
         pajaro=I(pajaro(940, 330, 1.2), 'cae', 0, 5),
@@ -278,7 +305,9 @@ M.golpe(336.0, '— NARRACIÓN: El juez no le creyó: «Los avaros no regalan su
         sello=I([texto(430, 300, 420, 'CULPABLE', 44, '#a82c2b', 900, 'center', -6, PO)], 'sello', 0, 3), quitar=('g2',))
 
 # ── 14 · Camino de la horca ──────────────────────────────────────────────
-plaza_fondo = cielo_campo() + PC.horca(980, PISO, 360)
+plaza_fondo = PC.campo_decorado(
+    arbustos=[(80, 616, 0.8)],
+    piedras_en=[(520, 652), (760, 650)], matojos=[40, 300, 1180]) + PC.horca(980, PISO, 360)
 N = escena('14 · Un último deseo', plaza_fondo)
 # multitud de la plaza
 def gente_plaza(k=0):
@@ -350,12 +379,15 @@ Q.golpe(435.0, '— NARRACIÓN: Entonces el juez prendió al usurero y lo hizo a
         sello=I([texto(430, 180, 420, 'JUSTICIA', 40, '#15803d', 900, 'center', -5, PO)], 'sello', 0, 3), quitar=('g2',))
 
 # ── 17 · Cierre ──────────────────────────────────────────────────────────
-R = escena('17 · Colorín colorado', cielo_campo())
+R = escena('17 · Colorín colorado', PC.campo_decorado(
+    arbustos=[(160, 616, 0.9), (1120, 618, 0.9)],
+    flores_en=[(260, 654), (980, 656)], matojos=[80, 520, 1190]))
 R.golpe(443.0, '— NARRACIÓN: Y el buen músico siguió su camino, con su violín, su oro y su buena suerte.',
         mozo=I(lambda p: P('mozo', 300 + int(p * 120), PISO, 1.0, paso=int(p * 3) % 4, boca='grande') + violin(340 + int(p * 120), PISO - 150, 0.6, grupo='mozo', rot=-10), 'izq', 0, 6,
                amb=lambda k, K: P('mozo', 420, PISO, 1.0, boca='grande', salto=[0, 16, 24, 10, 0, 0][k % 6]) + violin(460, PISO - 150, 0.6, grupo='mozo', rot=-10)),
         notas_m=I([texto(160, 300, 80, '♪', 44, '#1d4ed8', 900, 'center'), texto(620, 250, 80, '♫', 40, '#7c3aed', 900, 'center')], 'cae', 2, 4))
 R.golpe(450.0, '— NARRACIÓN: Colorín colorado, este cuento se ha acabado.',
+        nube_fin=I(PC.nube(480, 80, 1.0), None, amb=lambda k, K: PC.nube(480 + k * 6, 80, 1.0)),
         fin=I(PC.tarjeta_titulo(300, 150, 680, 180, '#fdf2d8', -1.5) + [
             texto(330, 185, 620, 'Colorín colorado,<br>este cuento se ha acabado', 38, '#7a3b14', 900, 'center', -1.5, CS, 1.15)], 'cae', 0, 6))
 
